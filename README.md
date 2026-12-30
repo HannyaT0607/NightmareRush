@@ -2,7 +2,7 @@
 
 ![Nightmare Rush](cover.png)
 
-**[▶ Play in the browser 直接開來玩](https://hannyat0607.github.io/ProjectEmotion/)**
+**[▶ Play in the browser 直接開來玩](https://hannyat0607.github.io/NightmareRush/)**
 
 A pixel-art beat 'em up set on a rainy street in Taiwan. An office worker who has spent years swallowing his feelings walks back through the places he came from, and finds four masks: Joy, Rage, Sorrow and Mirth.
 
