@@ -31,7 +31,7 @@ function press(k) {
     tap = { k, t: T }; dirT = T; dirK = k; return;
   }
   if (k === 'L') buf.L = { t: T };
-  if (k === 'J' || k === 'X') { p.mashN = (p.mashN || 0) + 1; const o = buf.J; buf.J = { t: T, x: k === 'X', k: inDir() }; if (ST.ls && ST.ls.q && o && k === 'J') { o.q = [...(o.q || []), buf.J].slice(0, 3); buf.J = o; } } // 教學時按太快也不會漏掉
+  if (k === 'J' || k === 'X') { p.mashN = (p.mashN || 0) + 1; const o = buf.J; buf.J = { t: T, x: k === 'X', k: inDir() }; if (ST.ls && ST.ls.q && o) { o.q = [...(o.q || []), buf.J].slice(0, 3); buf.J = o; } } // 教學時按太快也不會漏掉
   if (k === 'K') buf.K = { t: T };
   if ('1234'.includes(k)) { p.swN = (p.swN || 0) + 1; buf.M = { t: T, t0: T, m: +k - 1, hs: p.hs, n: p.swN }; }
 }
@@ -81,7 +81,7 @@ function impact(x, y, z, m, hv, dir, lite) {
 }
 const quake = (big) => { sfx(big ? 'boom' : 'quake', 0, p.x); kick(big ? 11 : 7, big ? .3 : .12, EMO[1].l); const X = p.x + p.dir * (big ? 0 : 22); ring(X, 0, p.z, EMO[1].c, big ? 90 : 54, 20); ring(X, 0, p.z, '#ffe9c8', big ? 66 : 36, 14); add({ k: 'crack', x: X, y: 0, z: p.z, r: big ? 66 : 40, life: 60, s: uid++ }); burst(X, 2, p.z, big ? 34 : 20, ['#9db4e8', '#dbe8ff', EMO[1].c, '#5a6288'], big ? 6 : 4.6, { a: Math.PI / 2, sp: 1.2, s: 4, life: 36 }); };
 const boom = l => { const X = p.x + p.dir * 40, Y = p.y + 28; sfx('boom'); kick(5 + l * 4, .1 + l * .12, EMO[1].l); for (let i = 0; i < l; i++) ring(X + p.dir * i * 14, Y, p.z, i % 2 ? EMO[1].l : EMO[1].c, 24 + l * 16 + i * 10, 14 + i * 4, .9); add({ k: 'blast', x: X, y: Y, z: p.z, dir: p.dir, r: 30 + l * 18, life: 12 + l * 4 }); burst(X, Y, p.z, 14 * l, emo(1), 4 + l * 2, { s: 4 }); if (l === 3) { slowT = 14; slowF = .35; } };
-function shot(o) { const s = Object.assign({ id: uid++, x: p.x, y: p.y + 30, z: p.z, vx: 0, vy: 0, vz: 0, g: 0, r: 7, dmg: 4, life: 60, t: 0, seen: {}, kx: .8, ky: 0, fl: '', stop: 3, dir: p.dir, m: p.m, mul: p.boost }, o); shots.push(s); fire('shot', s); return s; }
+function shot(o) { const s = Object.assign({ id: uid++, x: p.x, y: p.y + 30, z: p.z, vx: 0, vy: 0, vz: 0, g: 0, r: 7, dmg: 4, life: 60, t: 0, seen: {}, kx: .8, ky: 0, fl: '', stop: 3, dir: p.dir, m: p.m, mul: p.boost, tq: !!(p.mv && (p.mv.tech || p.mv.tr)) }, o); shots.push(s); fire('shot', s); return s; }
 function near(range, any) { let b = null, bd = 1e9; for (const e of foes) { if (e.st === 'dead') continue; const dx = (e.x - p.x) * p.dir, d = Math.abs(dx) + Math.abs(e.z - p.z) * 1.6; if ((any || dx > -12) && Math.abs(dx) < range && d < bd) { bd = d; b = e; } } return b; }
 const muzzle = () => { const X = p.x + p.dir * 48, Y = p.y + 41; ring(X, Y, p.z, EMO[2].l, 13, 8, 1.2); burst(X, Y, p.z, 5, emo(2), 2.5, { s: 2 }); sfx('shot'); return [X - p.dir * 24, Y]; };
 const EV = {
@@ -126,29 +126,29 @@ function begin(id, o = {}) {
   const free = mv.mp && p.free; if (free) p.free = 0; else if (mv.mp && scene !== 'train') { if (p.mp < mv.mp) { p.noMp = 30; sfx('no'); return false; } p.mp -= mv.mp; }
   const wasG = p.y <= 0;
   p.loops = 0; p.mashN = 0; p.swN = 0; p.mv = mv; p.t = 0; p.from = p.cur.slice(); p.from[12] = ((p.from[12] + 180) % 360 + 360) % 360 - 180; p.hit = 0; p.seen = {}; p.chg = false; p.chgT = 0; p.rel = false; p.st = 'move'; serial++;
-  p.tgt = near(mv.air || p.y > 0 ? 100 : 86); if (!o.keep) p.boost = 1; if (p.rage > 0 && p.m === 1 && id !== 'aB') p.boost *= 1.3; if (free) p.boost *= 1.5;
+  p.tgt = near(mv.air || p.y > 0 ? 100 : 86); if (!o.keep) p.boost = o.boost || 1; p.addT = 0; if (p.rage > 0 && p.m === 1 && id !== 'aB') p.boost *= 1.3; if (free) p.boost *= 1.5;
   if (mv.air && wasG) { p.vy = 6.5; p.jumps = 1; const e = p.tgt; if (e) p.vx = clamp((e.x - p.dir * 24 - p.x) / 14, -3, 4); sfx('jump'); }
   else if (!wasG) p.vy = Math.max(p.vy, 1) > 3 ? p.vy : 1.1;
   if (wasG && !mv.air) p.vx *= .5;
   if (mv.inv) p.inv = Math.max(p.inv, mv.inv);
-  if (mv.n && id !== 'sw') { combo.log.push({ n: mv.n, m: p.m, tr: mv.tr }); if (combo.log.length > 14) combo.log.shift(); if (ST.ls) { ST.ls.log.push(mv.n); if (ST.ls.log.length > 40) ST.ls.log.shift(); } }
+  if (mv.n && id !== 'sw') { combo.log.push({ n: mv.n, m: p.m, tr: mv.tr }); if (combo.log.length > 14) combo.log.shift(); if (ST.ls) { ST.ls.log.push({ n: mv.n, m: p.m, tr: mv.tr, tech: mv.tech }); if (ST.ls.log.length > 40) ST.ls.log.shift(); } }
   return true;
 }
 function changeMask(m, trans, perfect) {
-  const kid = trans ? compound(p.m, m, perfect) : null; p.maskT = T; p.aura = p.auraN = perfect ? 84 : trans ? 46 : 74; p.mix = perfect ? [p.m, m] : null; if (!trans) sfx('aura', m); const from = p.pm = p.m, lvl = p.chg ? chgLv() : 0; p.m = m; p.glow = 16; if (scene !== 'title') fire('mask', from, m); combo.masks.add(m); sfx('mask', m);
+  const kid = null, on_ = !!(p.mv || p.link > 0), cs0 = p.fin ? 1 : Math.min(p.cs || 0, 2); p.swr = 0; if (perfect) p.cn = (p.cn || 0) + 1; p.maskT = T; p.aura = p.auraN = perfect ? 84 : trans ? 46 : 74; p.mix = perfect ? [p.m, m] : null; if (!trans) sfx('aura', m); const from = p.pm = p.m, lvl = p.chg ? chgLv() : 0; p.m = m; p.glow = 16; if (scene !== 'title') fire('mask', from, m); sfx('mask', m);
   ring(p.x, 0, p.z, EMO[m].c, trans ? 58 : 44, 20); ring(p.x, 0, p.z, EMO[m].l, trans ? 40 : 28, 14);
   const hy = p.y + 56; for (let i = 0; i < 5; i++) add({ k: 'shard', x: p.x + p.dir * 4, y: hy, z: p.z, vx: rnd(-2.6, 2.6) - p.dir, vy: rnd(1, 4), g: .18, c: rnd() < .6 ? MASKPAL[from].M : MASKPAL[from].m, s: rnd(2, 5), life: rnd(22, 40), a: rnd(9) });
   burst(p.x, p.y + 26, p.z, 16, emo(m), 3.8, { up: 1, g: -.03, life: 34 }); flashA = Math.max(flashA, .14); flashC = EMO[m].c;
-  const X = trans && p.cd && p.cd !== 'n' && !locked('x' + m + p.cd) ? 'x' + m + p.cd : 't' + from + m; p.res = null; p.cs = trans ? 1 : 0; if (!trans) p.cd = 'n'; p.fin = false; p.chd = 0; p.ca = 0; p.auN = p.adN = p.afN = 0; if (trans && !kid && locked('t' + from + m)) { p.boost = perfect ? 1.2 : 1; begin('sw', { d: p.dir, keep: 1 }); p.link = 24; p.after = 6; fire('sw', from, m, perfect); if (perfect) { sfx('perfect'); p.mp = Math.min(100, p.mp + 14); } } else if (trans) {
-    p.boost = (perfect ? 1.25 : 1) * (1 + lvl * .35); begin(kid || X, { keep: 1, d: p.dir }); if (kid) compoundGo(kid); else if (X[0] === 'x') p.res = from; p.after = 8;
+  const X = trans && p.cd && p.cd !== 'n' && !locked('x' + m + p.cd) ? 'x' + m + p.cd : 't' + from + m; p.res = null; p.cs = on_ ? Math.max(trans ? 1 : 0, cs0) : 0; if (!trans) p.cd = 'n'; p.fin = false; p.chd = 0; p.ca = 0; p.auN = p.adN = p.afN = 0; if (trans && !kid && locked('t' + from + m)) { p.boost = perfect ? 1.2 : 1; begin('sw', { d: p.dir, keep: 1 }); p.link = 24; p.after = 6; fire('sw', from, m, perfect); if (perfect) { sfx('perfect'); p.mp = Math.min(100, p.mp + 5); } } else if (trans) {
+    p.boost = (perfect ? 1 : .8) * (1 + lvl * .35); begin(kid || X, { keep: 1, d: p.dir }); if (kid) compoundGo(kid); else if (X[0] === 'x') p.res = from; p.after = 8;
     fire('sw', from, m, perfect);
-    if (perfect) { sfx('perfect'); p.mp = Math.min(100, p.mp + 14); slowT = 9; slowF = .3; ring(p.x, p.y + 28, p.z, '#ffffff', 60, 16, 1); }
+    if (perfect) { sfx('perfect'); p.mp = Math.min(100, p.mp + 5); slowT = 9; slowF = .3; ring(p.x, p.y + 28, p.z, '#ffffff', 60, 16, 1); }
   } else { p.boost = 1; begin('sw', { d: p.dir }); }
 }
 const chgLv = () => p.chgT >= 72 ? 3 : p.chgT >= 40 ? 2 : p.chgT >= 14 ? 1 : 0;
 const canCancel = () => !p.held && (!p.mv || p.t >= p.mv.c || (p.hit && p.t >= p.mv.hc - (p.m === 0 && combo.n >= 10 && has('j5') ? 4 : 0) - (cbHas('k03') ? 4 : 0)));
 const canSwitch = () => p.held ? false : p.mv ? p.chg || (p.mv.id === 'sw' ? p.t >= 5 : p.t >= p.mv.sw) : true;
-const derive = () => p.st !== 'hurt' && p.st !== 'down' && ((p.mv && p.mv.id !== 'sw') || p.link > 0 || !!p.run || p.st === 'roll');
+const derive = () => (!combo.n || p.swr > 0) && p.st !== 'hurt' && p.st !== 'down' && ((p.mv && p.mv.id !== 'sw') || p.link > 0 || !!p.run || p.st === 'roll');
 function jump(chase) {
   p.mv = null; p.st = 'free'; p.vy = 6.5; p.y = Math.max(p.y, .1); p.jumps++; serial++; sfx('jump'); ring(p.x, p.y, p.z, '#c8d8ff', 20, 10); burst(p.x, p.y, p.z, 6, ['#9db4e8', '#dbe8ff'], 2.4, { a: Math.PI / 2, sp: 1.2 });
   const e = chase && near(130); if (e) { p.vx = clamp((e.x - p.dir * 24 - p.x) / 16, -3, 4); p.vy = 6.9; } else p.vx = ((held.r ? 1 : 0) - (held.l ? 1 : 0)) * (p.run ? 3.4 : 2);
@@ -166,12 +166,12 @@ function act() { // 依優先順序處理輸入緩衝
   if (!canCancel()) return false;
   const K = KIT[p.m], g = p.y <= 0, mv = p.mv;
   if ((b = fresh('J'))) {
-    const a = b.c ? { c: b.c, d: b.c === 'b' ? p.dir : 0 } : aimDir(b.k), s0 = [p.cs, p.fin, p.chd, p.ca, p.auN, p.adN, p.cd]; let id = null, chase = false;
-    if (b.x) { id = K[{ n: 'f', f: 'A', b: 'B', u: 'u', d: 'd' }[a.c]]; if (locked(id)) id = K.f; if (a.c !== 'n') p.cd = a.c; }
+    const a = b.c ? { c: b.c, d: b.c === 'b' ? p.dir : 0 } : aimDir(b.k), s0 = [p.cs, p.fin, p.chd, p.ca, p.auN, p.adN, p.cd, p.cn, p.em]; let id = null, chase = false, tq = null;
+    if (b.x) { tq = techOf(a.c); id = tq.id; if (a.c !== 'n') p.cd = a.c; }
     else if (p.pd > 0 && tgtOf()) { id = CHN[p.m].c; p.pd = 0; chase = true; p.cs = 3; p.fin = true; p.chd = 1; }
     else id = pickMv(a.c, g); if (!id) { if (!mv || p.t >= mv.len - 3) buf.J = null; return false; }
     if (mv && mv === MV[id] && b.x && !p.hit && p.t < mv.len - 4) return false;
-    buf.J = b.q && b.q.length ? { ...b.q[0], t: T, q: b.q.slice(1) } : null; if (begin(id, { d: a.d })) { p.run = 0; return true; } [p.cs, p.fin, p.chd, p.ca, p.auN, p.adN, p.cd] = s0;
+    buf.J = b.q && b.q.length ? { ...b.q[0], t: T, q: b.q.slice(1) } : null; if (begin(id, { d: a.d, boost: tq ? TBOOST[tq.t] * (TX[tq.id] || 1) : 1 })) { p.run = 0; if (tq) techGo(tq); else { p.cn = (p.cn || 0) + 1; p.em = new Set([...(p.em || [])].filter(m => m !== p.m).concat(p.m)); p.swr = (p.swr || 0) + 1; } return true; } [p.cs, p.fin, p.chd, p.ca, p.auN, p.adN, p.cd, p.cn, p.em] = s0;
   }
   if ((b = fresh('K'))) {
     const max = (p.m === 3 ? 2 : 1) + (has('l2') ? 1 : 0); if (g || p.jumps < max || (p.hit && p.jumps < max + 1)) { buf.K = null; p.ca = 0; jump(p.hit); return true; }
@@ -188,9 +188,9 @@ function pickMv(c, g) { // 這一下該接哪一招
   if (p.fin) { if (near_ && (p.chd || 0) < 1) { p.chd = (p.chd || 0) + 1; p.cd = 'n'; return C.c; } if (p.mv) return null; resetCh(); }
   const L = C[c], i = Math.min(p.cs || 0, L.length - 1); p.cs = i + 1; p.fin = p.cs >= L.length; p.cd = c; return L[i];
 }
-const resetCh = () => { p.cs = 0; p.fin = false; p.chd = 0; p.cd = 'n'; };
+const resetCh = keep => { p.cs = 0; p.fin = false; p.chd = 0; p.cd = 'n'; if (!keep) { p.cn = 0; p.em = new Set(); } };
 function roll() { // 有推方向就往那邊閃；沒推就往後跳開
-  const k = inDir(), v = held.r ? 1 : held.l ? -1 : 0; p.rx = v || (k ? 0 : -p.dir); p.rz = held.d ? 1 : held.u ? -1 : 0; if (p.rx && k) p.dir = p.rx; p.chg = false; resetCh(); p.mv = null; p.st = 'roll'; p.t = 0; p.inv = Math.max(p.inv, 18); p.after = 12; p.run = 0; p.from = p.cur.slice(); serial++; sfx('roll'); }
+  const k = inDir(), v = held.r ? 1 : held.l ? -1 : 0; p.rx = v || (k ? 0 : -p.dir); p.rz = held.d ? 1 : held.u ? -1 : 0; if (p.rx && k) p.dir = p.rx; p.chg = false; resetCh(1); p.mv = null; p.st = 'roll'; p.t = 0; p.inv = Math.max(p.inv, 18); p.after = 12; p.run = 0; p.from = p.cur.slice(); serial++; sfx('roll'); }
 function dropHeld() { const e = p && p.held; if (!e) return; p.held = null; e.st = 'air'; e.y = Math.max(e.y, .1); e.vy = 2; e.t = 0; }
 function stepMove() {
   const mv = p.mv;
@@ -218,7 +218,7 @@ function stepMove() {
   if (mv.open && t === mv.open[0] + 1) sfx('umb');
   if (mv.a) for (const q of mv.a) if (q[0] === t && !slam) { add({ k: 'arc', q, m: mv.mm ? mv.mm[mv.a.indexOf(q) % mv.mm.length] : p.m, dir: p.dir, life: (q[8] || 11) + 2, x: p.x, y: p.y, z: p.z, big: p.boost > 1.2 }); sfx('swing', q[4] > 13); }
   if (!mv.a && mv.h[0] && mv.h[0][0] - 1 === t) sfx('swing', false);
-  if (mv.ev && mv.ev[t] && !slam) EV[mv.ev[t]](); if (!slam) fire('tick', mv, t);
+  if (mv.ev && mv.ev[t] && !slam) EV[mv.ev[t]](); if (!slam) { fire('tick', mv, t); techTick(mv, t); }
   mv.h.forEach((h, i) => {
     if (t < h[0] || t >= h[0] + h[1]) return;
     { const a = p.x + p.dir * h[2], b = p.x + p.dir * h[3], x0 = Math.min(a, b), x1 = Math.max(a, b); if (!(h[10] || '').includes('p')) { if (swingProps(x0, x1, p.y + h[4], p.y + h[5], p.z, 18, serial + '_' + i, p.dir, h[9] >= 11)) { p.stop = Math.max(p.stop, Math.min(6, h[9])); kick(3); p.hit++; } reflect(x0, x1, p.y + h[4], p.y + h[5], p.z); } }
@@ -232,13 +232,13 @@ function stepMove() {
       if (fl.includes('p')) { e.pull = { x: p.x + p.dir * 34, z: p.z, t: 16 }; }
       const dir = fl.includes('A') ? (e.x >= p.x ? 1 : -1) : p.dir;
       strike(e, { dmg: h[6], kx: h[7], ky: h[8], stop: h[9], fl, dir, mul: p.boost, m: mv.mm ? mv.mm[i % mv.mm.length] : p.m, id: mv.id, ml: 1, yy: clamp(p.y + (h[4] + h[5]) / 2 + 4, e.y + 14, e.y + 50) });
-      p.hit++; p.hitAt = T; p.hs = 0; p.stop = Math.max(p.stop, HS(h[9])); p.mp = Math.min(100, p.mp + 2.5); p.jumps = Math.min(p.jumps, 1); p.dashes = 0; fire('hit', mv, e, h); if (p.res != null && mv.id[0] === 'x') residue(e);
+      p.hit++; p.hitAt = T; p.hs = 0; p.stop = Math.max(p.stop, HS(h[9])); p.mp = Math.min(100, p.mp + mpHit(mv)); if (!mv.tr) combo.masks.add(p.m); p.jumps = Math.min(p.jumps, 1); p.dashes = 0; fire('hit', mv, e, h); if (p.res != null && mv.id[0] === 'x') residue(e);
       if (p.y > 0 && mv.air && !mv.slam) { p.vy = 1.5; }
     }
   });
   if (p.mv === mv && t >= mv.len) endMove();
 }
-function endMove() { const mv = p.mv; p.link = mv && mv.id !== 'sw' ? 24 : 0; p.mv = null; p.st = 'free'; p.boost = 1; p.cur[12] = ((p.cur[12] + 180) % 360 + 360) % 360 - 180; }
+function endMove() { const mv = p.mv; p.link = mv && (mv.id !== 'sw' || p.cn > 0) ? 24 : 0; p.mv = null; p.st = 'free'; p.boost = 1; p.cur[12] = ((p.cur[12] + 180) % 360 + 360) % 360 - 180; }
 function posePlayer() {
   p.ub = p.m === 2 && !p.mv && p.y <= 0 && p.st === 'free' && !p.run; if (p.ub) { p.uo = 212 - p.cur[5]; p.ubT = (p.ubT || 0) + 1; } else { p.uo = 0; p.ubT = 0; } p.slump = lerp(p.slump || 0, !p.mv && p.y <= 0 && p.st === 'free' ? (p.run ? .5 : 1) : 0, p.mv ? .5 : .12);
   const mv = p.mv; let tg;
@@ -264,7 +264,7 @@ function updPlayer() {
   cbTick(); p.aura > 0 && p.aura--; p.glow > 0 && p.glow--; p.flash > 0 && p.flash--; p.noMp > 0 && p.noMp--;
   if (p.stop > 0) { p.stop--; for (const k in buf) if (buf[k]) buf[k].t++; return; } // 定格期間按的鍵不會過期
   p.hs = (p.hs ?? 99) + 1; p.inv > 0 && p.inv--; p.pd > 0 && p.pd--; if (p.link > 0) p.link--; else if (!p.mv && p.st === 'free' && p.y <= 0 && !p.stop) resetCh(); p.landT > 0 && p.landT--;
-  p.mp = Math.min(100, p.mp + (scene === 'train' ? 1 : .09));
+  p.mp = Math.min(100, p.mp + (scene === 'train' ? .5 : .025));
   p.rage > 0 && p.rage--; const ix = held.M ? 0 : (held.r ? 1 : 0) - (held.l ? 1 : 0), iz = held.M ? 0 : (held.d ? 1 : 0) - (held.u ? 1 : 0); p.mvg = false;
   if (p.st === 'hurt' || p.st === 'down') {
     p.t++; if (p.y <= 0) p.vx *= .86; if (p.st === 'hurt' && p.t > 20) p.st = 'free'; if (p.st === 'down' && p.y <= 0 && p.t > 44) { p.st = 'free'; p.inv = 40; } if (p.st === 'down' && p.y > 0) p.t = Math.min(p.t, 10);
@@ -314,8 +314,8 @@ function strike(e, a) {
     if (a.stop >= 9 || /[ls]/.test(a.fl)) { e.sh = 0; e.brk = 420; debris(e.x, 34, e.z, 14, ['#a83a34', '#e6e4dc', '#6b7176'], 5); sfx('brk', 0, e.x); add({ k: 'word', s: '破防', x: e.x, y: e.y + 78, z: e.z, c: '#ffd9a0', life: 40 }); slowT = 8; slowF = .4; }
     else { e.st = e.st === 'atk' ? 'atk' : 'block'; if (e.st === 'block') { e.t = 0; e.gd = (e.gd || 0) + 1; } e.vx = a.dir * 1.6; e.stop = 4; e.flash = 0; sfx('shield', 0, e.x); burst(e.x - a.dir * 16, e.y + 36, e.z + 1, 7, ['#ffffff', '#ffe9a0', '#c9d2d4'], 4); add({ k: 'num', s: '擋', x: e.x, y: e.y + 62, z: e.z, m: a.m, life: 24 }); if (e.gd >= 4 && e.st === 'block') { e.gd = 0; e.st = 'atk'; e.at = 'bash'; e.t = 8; e.wind = 18; e.did = 0; } return; }
   }
-  if (!a.env && p.bf.atk > 0) a = { ...a, mul: (a.mul || 1) * 1.3 }; tgt = e; tgtT = 150; if (!a.env) { p.lastE = e; p.lastHT = T; cbHit(e); if (a.k && !a.sk && p.mv && p.mv.tr) { p.hit++; p.hitAt = T; p.hs = 0; } } // 派生放出來的水柱、淚彈打中，也算這一招打中 { const k = skMul(a) * (e.slow > 0 ? 1.2 : 1) * emMul(e, a) * cbMul(); if (k !== 1) a = { ...a, mul: (a.mul || 1) * k }; }
-  const sc = Math.max(.35, 1 - combo.n * .012), d = Math.max(1, Math.round(a.dmg * (a.mul || 1) * sc)), hv = a.stop >= 8, fl = a.fl, y = a.yy || e.y + 28;
+  if (!a.env && p.bf.atk > 0) a = { ...a, mul: (a.mul || 1) * 1.3 }; tgt = e; tgtT = 150; if (!a.env) { p.lastE = e; p.lastHT = T; cbHit(e); if (a.k && !a.sk && p.mv && p.mv.tr) { p.hit++; p.hitAt = T; p.hs = 0; } } /* 派生放出來的水柱、淚彈打中，也算這一招打中 */ { const k = skMul(a) * (e.slow > 0 ? 1.2 : 1) * emMul(e, a) * cbMul(); if (k !== 1) a = { ...a, mul: (a.mul || 1) * k }; }
+  const sc = Math.max(p.mv && p.mv.tech ? .75 : .35, 1 - combo.n * .012), d = Math.max(1, Math.round(a.dmg * (a.mul || 1) * sc)), hv = a.stop >= 8, fl = a.fl, y = a.yy || e.y + 28;
   e.hp -= d; if (e.floor && e.hp < e.floor) e.hp = e.floor; if (e.frail && scene === 'train') { e.frail = 0; fire('kill', e, a); } fire('struck', e, a); e.flash = 3; e.stop = a.ml ? HS(a.stop) : a.stop; if (fl.includes('t')) e.mis = { t: 40, hit: {} };
   if (fl.includes('H') || (e.boss && e.st === 'atk' && e.t >= e.wind && e.hp > 0)) { if (e.boss) e.stop = Math.min(e.stop, 4); } else if (e.st === 'atk' && e.hvy && !hv && !/[lkws]/.test(fl)) { e.stop = 2; }
   else {
@@ -412,7 +412,7 @@ function updShots() {
       if (e.st === 'dead' || e.st === 'held' || e.inv > 0 || (e.st === 'down' && !(s.fl.includes('o') && e.otg < 2))) continue; const ls = s.seen[e.id]; if (ls !== undefined && !(s.rehit && s.t - ls >= s.rehit)) continue;
       const tall = s.k === 'pillar' || s.k === 'geyser' ? 90 : s.k === 'wave' ? 50 : s.k === 'trap' ? 46 : 0; if (Math.abs(e.x - s.x) > s.r + 9 * e.sc || Math.abs(e.z - s.z) > (s.zr || s.r * .6 + 9) || e.y > s.y + (s.hr || s.r) + tall || e.y + 60 * e.sc < s.y - (s.hr || s.r)) continue;
       s.seen[e.id] = s.t; strike(e, { ...s, yy: tall ? e.y + 26 : clamp(s.y, e.y + 8, e.y + 44), dir: s.k === 'orb' || s.k === 'tear' ? Math.sign(s.vx) || s.dir : s.dir }); if (!s.sk) p.hitAt = T; if (!s.sk && p.mv && (p.m === 2 || s.k === 'fan' || s.k === 'wave')) p.hit++;
-      p.mp = Math.min(100, p.mp + 1.2); if (s.k === 'orb') { e.vx = s.vx * 1.6; } if (!s.pierce) { s.life = 0; burst(s.x, s.y, s.z, 7, s.env ? ['#f0a040', '#ffffff', '#6fa07c'] : emo(s.m), 3); sfx('splash'); break; }
+      if (!s.tq && !s.sk && !s.env) { p.mp = Math.min(100, p.mp + 2.4); combo.masks.add(s.m); } if (s.k === 'orb') { e.vx = s.vx * 1.6; } if (!s.pierce) { s.life = 0; burst(s.x, s.y, s.z, 7, s.env ? ['#f0a040', '#ffffff', '#6fa07c'] : emo(s.m), 3); sfx('splash'); break; }
     }
     if (s.k === 'trap' && s.t === s.life - 1) { ring(s.x, 0, s.z, EMO[2].l, 60, 18); for (const e of foes) if (e.st !== 'dead' && Math.abs(e.x - s.x) < 44 && Math.abs(e.z - s.z) < 24) strike(e, { dmg: 8, kx: .4, ky: 5, stop: 7, fl: 'l', dir: s.dir, m: 2 }); }
   }

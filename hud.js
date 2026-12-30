@@ -3,45 +3,45 @@ const hc = $('hc'), hx = hc.getContext('2d');
 const hr = (x, y, w, h, c) => { hx.fillStyle = c; hx.fillRect(Math.round(x), Math.round(y), Math.max(1, Math.round(w)), Math.max(1, Math.round(h))); };
 const hText = (s, x, y, c, al = 0) => { const t = pixText(s, 12, c, '#0a0e12', false, CUBIC, 400); hx.drawImage(t, Math.round(x - (al === 1 ? t.width : al === .5 ? t.width / 2 : 0)), Math.round(y)); return t.width; };
 /* 一把刀：刀身是血量，刀背下緣那一道是情緒。兩者共用外框與同一條斜切刀尖 */
-const HB = 8, HE = 4, HT = HB + 1 + HE, TIP = 1.5; // 血、分隔、情緒的列數
+const HB = 8, HE = 6, HT = HB + 1 + HE, TIP = 1.5; // 血、分隔、情緒的列數
 function gauge(x, y, L, hp, lag, mp, E, hit, noMp) {
+  if (p.mpF > 0) p.mpF--;
   const end = j => L - j * TIP, low = hp < .26;
   for (let j = -1; j <= HT; j++) hr(x - 1, y + j, end(Math.max(j, 0)) + 3, 1, '#0a0e12');
   for (let j = 0; j < HT; j++) {
     const n = end(j); if (j === HB) continue; const e = j > HB, cut = v => clamp(L * v + (v < 1 ? (HT - j) * TIP - HT * TIP * .5 : 0) - (v < 1 ? 0 : j * TIP), 0, n);
     hr(x, y + j, n, 1, e ? (noMp ? '#7a2a22' : '#222b30') : '#2b363c');
     if (!e) { const l = lag > hp + .004 ? cut(lag) : 0, w = hp > 0 ? cut(hp) : 0; if (l > 0) hr(x, y + j, l, 1, '#b5402d'); if (w > 0) hr(x, y + j, w, 1, hit ? '#ffffff' : low ? (j < 2 ? '#ff8a6a' : j > 5 ? '#a82c20' : '#dc4a34') : j < 1 ? '#ffffff' : j > 5 ? '#c3b48e' : '#e9dfc4'); }
-    else { const w = mp > .01 ? cut(mp) : 0; if (w > 0) hr(x, y + j, w, 1, j === HB + 1 ? E.l : E.c); }
+    else { const w = mp > .01 ? cut(mp) : 0; if (w > 0) hr(x, y + j, w, 1, j === HB + 1 ? E.l : E.c); const n3 = Math.floor((mp * 100 + .5) / BAR), k = Math.round(L * Math.min(3, n3) / 3); if (n3 < 3 && w > k) hr(x + k, y + j, w - k, 1, E.d); if (p.mpF > 0) hr(x, y + j, w, 1, '#ffffff'); else if (n3 >= 3 && (T + j * 2) % 50 < 9) hr(x + ((T + j * 2) % 50) / 9 * n, y + j, 8, 1, '#ffffff'); for (const q of [1, 2]) hr(x + Math.round(L * q / 3), y + j, 2, 1, '#0a0e12'); }
   }
 }
 /* 右側的派生表：照現在的狀態，算出每個按鍵接下去會出哪一招 */
 const peek = c => { // 借用真正的選招規則，看完再把狀態放回去
-  const s = [p.cs, p.fin, p.chd, p.ca, p.auN, p.adN, p.afN, p.cd, p.lastE], id = pickMv(c, p.y <= 0); [p.cs, p.fin, p.chd, p.ca, p.auN, p.adN, p.afN, p.cd, p.lastE] = s; return id && MV[id] ? MV[id].n : null;
+  const s = [p.cs, p.fin, p.chd, p.ca, p.auN, p.adN, p.afN, p.cd, p.lastE, p.cn, p.em], id = pickMv(c, p.y <= 0); [p.cs, p.fin, p.chd, p.ca, p.auN, p.adN, p.afN, p.cd, p.lastE, p.cn, p.em] = s; return id && MV[id] ? MV[id].n : null;
 };
 const peekMask = m => { // 換成 m 會接出什麼：複合情緒、派生，或只是換面
   const plain = { n: '換成' + EMO[m].n }; if (!derive()) return plain;
-  if (p.mv && p.mv.tr && p.hit > 0 && p.mv.id !== 'k4' && p.hs <= 15) { const U = combo.used || new Set(), k = 'k' + Math.min(p.m, m) + Math.max(p.m, m); if (p.mv.id[0] === 'k' && new Set([...(p.path || []), m]).size === 4 && !U.has('k4')) return { n: MV.k4.n, k: 1 }; if (!U.has(k)) return { n: MV[k].n, k: 1 }; }
   const x = 'x' + m + p.cd, t = 't' + p.m + m; if (p.cd && p.cd !== 'n' && !locked(x) && MV[x]) return { n: MV[x].n, d: 1 }; return locked(t) || !MV[t] ? plain : { n: MV[t].n, d: 1 };
 };
 const DSC = ['', 'r', 'l', 'u', 'd'], DAR = { '': '', r: '→', l: '←', u: '↑', d: '↓' }, MSD = { r: 0, d: 1, l: 2, u: 3 }; let gdS = -1, gdRow = null, gdF = null, gdT = 0;
 const pxW = s => pixText(s, 12, '#ffffff', '#0a0e12', false, CUBIC, 400).width, fitN = (s, max) => { s = tr(s); if (pxW(s) <= max) return s; const cut = isEN ? s.split(' ') : [...s]; while (cut.length > 1 && pxW(cut.join(isEN ? ' ' : '') + '…') > max) cut.pop(); return cut.join(isEN ? ' ' : '') + '…'; };
 function guide(por) {
-  if (!opt.guide || ST.ls || demo) return; const touch = document.body.classList.contains('touch'), E = EMO[p.m], g = p.y <= 0, two = touch && !por, now = inDir(), hurt = p.st === 'hurt' || p.st === 'down', can = !hurt && canCancel(), sw = !hurt && canSwitch(), KJ = touch ? tr('攻') : keyN('J'), KX = touch ? tr('技') : keyN('X'), KM = touch ? tr('變') : keyN('M');
+  if (!opt.guide || ST.ls || demo) return; const touch = document.body.classList.contains('touch'), E = EMO[p.m], g = p.y <= 0, two = touch && !por, now = inDir(), hurt = p.st === 'hurt' || p.st === 'down', can = !hurt && canCancel(), sw = !hurt && canSwitch(), KJ = touch ? tr('攻') : keyN('J'), KM = touch ? tr('變') : keyN('M');
   const calm_ = !p.mv && !combo.n && !foes.some(e => e.hp > 0 && !e.tame && Math.abs(e.x - p.x) < W * .75), A = [], B = [], row = (k, n, o = {}) => ({ k, n, ...o });
   // 攻擊
   if (p.chg) A.push(row(tr('放開'), '蓄力 ' + chgLv(), { on: 1, hot: 1 }));
   else if (p.pd > 0 && tgtOf()) A.push(row(KJ, MV[CHN[p.m].c].n, { on: 1, hot: 1 }));
   else { const L = DSC.map(d => peek(aimDir(d || null).c)), same = L.every(n => n === L[0]); L.forEach((n, i) => { if (n && !(same && i)) A.push(row(DAR[DSC[i]] + KJ, n, { on: can, hot: same ? !!p.fin : (now || '') === DSC[i], slot: i })); }); }
   while (A.length < 5) A.push(null);
-  // 技能：平常五招都列，打鬥中只列現在這個方向的
-  const sk = d => { const K = KIT[p.m]; let id = K[{ n: 'f', f: 'A', b: 'B', u: 'u', d: 'd' }[aimDir(d || null).c]]; if (locked(id)) id = K.f; return MV[id]; }, S = [], seen = new Set();
-  for (const d of calm_ && !two ? DSC : [now || '']) { const v = sk(d); if (!v || !v.n || seen.has(v.n)) continue; seen.add(v.n); S.push(row(DAR[d] + KX, v.n, { on: can && (p.free || scene === 'train' || p.mp >= (v.mp || 0)) })); }
+  // 技：原地那一招一定列出來；平常列出五個方向，打鬥中多列現在推的方向
+  const S = [], seen = new Set(), hy = touch ? tr('技') : keyN('X');
+  if (!p.chg) for (const d of calm_ && !two ? DSC : now ? ['', now] : ['']) { const q = techOf(aimDir(d || null).c), ok = canPay(q.cost * BAR); if (seen.has(q.id)) continue; seen.add(q.id); S.push(row(DAR[d] + hy, q.n, { on: can && ok, cost: q.cost, ok, hot: ok && (q.t === 4 ? T % 10 < 7 : q.t === 3), c2: q.t === 4 && q.cost < 3 ? MV[q.id].mm : null })); }
   // 換面
   for (const d of ['r', 'd', 'l', 'u']) { const m = MSD[d]; if (m === p.m || !ownM(m)) continue; const q = peekMask(m); B.push(row(KM + DAR[d], q.n, { on: sw, c: EMO[m], hot: q.k ? T % 8 < 5 : q.d && sw && p.hit > 0 && p.hs <= 15 })); }
   if (gdS !== serial) { gdS = serial; const hitR = gdRow && p.mv && gdRow.find(q => q && q.n === p.mv.n); gdF = hitR ? hitR.k : null; gdT = 10; } else if (gdT > 0) gdT--; const cols = two ? [A, [...S, ...B]] : [[...A, ...S, ...B]]; gdRow = [...A, ...S, ...B];
   const H = por ? 13 : 14, mx = isEN ? (por ? 92 : 110) : 74; let R = W - 4; const y0 = por ? 56 : 54, gt = (s, x, y, c, al) => { const t = pixText(s, 12, c, null, false, CUBIC, 400); hx.drawImage(t, Math.round(x - (al ? t.width / 2 : 0)), Math.round(y)); };
-  for (const C of cols.reverse()) { const kw = Math.max(...C.map(q => q ? pxW(q.k) : 0)) + 5, names = C.map(q => q && fitN(q.n, mx)), nw = Math.max(isEN ? 60 : 50, ...names.map(n => n ? pxW(n) : 0)) + 5, X = R - kw - nw; R = X - 6;
-    C.forEach((q, i) => { if (!q) return; const y = y0 + i * H, Z = q.c || E, fl = gdT > 0 && gdF === q.k; hx.globalAlpha = q.on || fl ? .8 : .66; hr(X, y, kw + nw, H - 1, fl ? Z.d : '#0a0e12'); hx.globalAlpha = q.on || fl ? 1 : .72; hr(X, y, kw, H - 1, q.hot || fl ? Z.c : '#2b363c'); gt(q.k, X + kw / 2, y - 2, q.hot || fl ? '#14181b' : Z.l, 1); gt(names[i], X + kw + 3, y - 2, q.hot || fl ? '#ffffff' : q.c ? Z.l : '#e9dfc4'); });
+  for (const C of cols.reverse()) { const kw = Math.max(...C.map(q => q ? pxW(q.k) : 0)) + 5, names = C.map(q => q && fitN(q.n, mx)), nw = Math.max(isEN ? 60 : 50, ...names.map((n, i) => n ? pxW(n) + (C[i].cost ? C[i].cost * 4 + 5 : 0) : 0)) + 5, X = R - kw - nw; R = X - 6;
+    C.forEach((q, i) => { if (!q) return; const y = y0 + i * H, Z = q.c || E, fl = gdT > 0 && gdF === q.k; hx.globalAlpha = q.on || fl ? .8 : .66; hr(X, y, kw + nw, H - 1, fl ? Z.d : '#0a0e12'); hx.globalAlpha = q.on || fl ? 1 : .72; hr(X, y, kw, H - 1, q.hot || fl ? Z.c : '#2b363c'); gt(q.k, X + kw / 2, y - 2, q.hot || fl ? '#14181b' : Z.l, 1); gt(names[i], X + kw + 3, y - 2, q.hot || fl ? '#ffffff' : q.c ? Z.l : '#e9dfc4'); if (q.c2 && q.hot) { hr(X, y + H - 3, kw / 2, 2, EMO[q.c2[0]].l); hr(X + kw / 2, y + H - 3, kw / 2, 2, EMO[q.c2[1]].l); } if (q.cost) for (let c = 0; c < q.cost; c++) hr(X + kw + nw - 5 - c * 4, y + 3, 3, 6, q.ok ? E.l : '#7a3a30'); });
     if (C.includes(A[0]) && p.mv && p.mv.n && p.mv.id !== 'sw') { hx.globalAlpha = 1; hText(fitN(p.mv.n, kw + nw), X, y0 - 16, E.l); hr(X, y0 - 2, kw + nw, 1, E.c); } }
   hx.globalAlpha = 1;
 }
@@ -59,7 +59,7 @@ function drawHUD() {
   if (has('ag') && p.grudge > 0) for (let i = 0; i < 3; i++) { hr(30 + L + i * 7, 15, 6, 6, '#0a0e12'); hr(31 + L + i * 7, 16, 4, 4, gLv() > i ? EMO[1].c : '#3a2a2c'); } if (p.free) hText('技', 34 + L, 22, EMO[0].c);
   // 加成只留圖示，快結束時閃；碎片數量有變動才出現
   let q = 42; for (const [k, sp, mx] of [['atk', 'can', 600], ['mp', 'herb', 480], ['ward', 'charm', 0]]) if (p.bf[k] > 0) { const c = SPR[sp]; if (!(mx && p.bf[k] < 120 && T % 16 < 6)) hx.drawImage(c, Math.round(q), Math.round(36 - c.height / 2)); q += c.width + 5; }
-  if (p.cb && !(p.cb.t < 90 && T % 14 < 6)) { const L = p.cb.m; for (let i = 0; i < 12; i++) hr(q + i * 2, 30, 2, 7, EMO[L[Math.floor(i / 12 * L.length)]].c); hr(q - 1, 38, 26, 3, '#0a0e12'); hr(q, 39, Math.round(24 * p.cb.t / (L.length > 2 ? 480 : 360)), 1, '#e9dfc4'); q += 34; }
+  if (p.cb && !(p.cb.t < 90 && T % 14 < 6)) { const L = p.cb.m; for (let i = 0; i < 12; i++) hr(q + i * 2, 33, 2, 7, EMO[L[Math.floor(i / 12 * L.length)]].c); hr(q - 1, 41, 26, 3, '#0a0e12'); hr(q, 42, Math.round(24 * p.cb.t / (L.length > 2 ? 480 : 360)), 1, '#e9dfc4'); q += 34; }
   if (scene === 'battle') { if (shPrev >= 0 && shards !== shPrev) shT = 110; shPrev = shards; if (shT > 0) { shT--; hText('碎片 ' + shards, q, 28, '#e9dfc4'); } } else shPrev = -1;
   // 頭目血條在下方；兩個頭目就左右各一條
   const bs = scene === 'battle' ? [...foes.filter(f => (f.boss || f.elite) && f.st !== 'dead'), ...foes.filter(f => f.ty === 'b' && !f.elite && f.st !== 'dead')] : [], top = bs.filter(f => f.boss || f.elite), list = top.length ? top : bs.slice(0, 1); tgA = clamp(tgA + (list.length ? .1 : -.1), 0, 1);
