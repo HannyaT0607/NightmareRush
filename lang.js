@@ -3,6 +3,14 @@
 let LANG = 'zh'; try { LANG = localStorage.getItem('nr-lang') || (/^zh/i.test(navigator.language || 'zh') ? 'zh' : 'en'); } catch (e) {}
 const isEN = LANG === 'en';
 const EN = {
+"他震地的時候要閃開，衝撞時撞到東西會自己暈住": "Dodge his ground slam. If his charge hits something, he stuns himself",
+"籃球會沿路彈過來，可以閃過去，也可以打回去": "Sends a ball bouncing at you. Dodge it or hit it back",
+"掃把掃腿時前後都打得到，要抓準時間閃": "The broom sweeps both sides. Time your dodge",
+"飛上天": "Taking to the air",
+"每張面具往上打三下，第三下都會帶著敵人一起升空，接著就能打空中連段。換成樂也會飛起來": "With any mask, the third upward hit carries you and the enemy into the air, ready for an air combo. Switching to Mirth lifts you too",
+"在空中可以多衝刺兩次，戴哪張面具都有效。": "Two extra air dashes, with any mask.",
+"在空中每打中五下，就會放出一枚追蹤風刃，並補滿空中衝刺的次數。": "Every five hits in midair releases a homing wind blade and refills your air dashes.",
+"戴著樂在空中按住「閃」，會慢慢飄下來，空中連段更好接。": "Hold Dodge in midair wearing Mirth to drift down slowly, which makes air combos easier.",
 "笑個不停": "Can't Stop Laughing",
 "笑倒一排": "Bowled Over Laughing",
 "笑破天際": "Laugh to the Sky",

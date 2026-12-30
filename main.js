@@ -230,7 +230,7 @@ $('foeT').onclick = () => { audio(); if (demo) stopDemo(); setFight(!opt.fight);
 $('bStory').onclick = () => goStory(ST.max); $('bChap').onclick = $('pChap').onclick = () => { audio(); openChap(); }; $('cClose').onclick = () => { $('chap').hidden = true; }; $('cAll').onclick = () => { ST.all = 1; openChap(); }; $('cList').onclick = e => { const t = e.target.closest('button'); if (t && !t.disabled) goStory(+t.dataset.ch); }; $('pTitle').onclick = toTitle; titleTxt();
 $('stage').addEventListener('pointerdown', e => { if (stBusy() && !paused && !e.target.closest('button')) { audio(); stAdvance(); } }); $('pad').addEventListener('pointerdown', () => { if (stBusy() && !paused) stAdvance(); }); $('dskip').onclick = () => { if (ST.talk) closeTalk(); };
 
-const user = k => { if (demo) stopDemo(); audio(); if (stBusy()) { if (/[JKXLM]/.test(k)) stAdvance(); return; } if (p && scene !== 'title' && !paused) press(k); };
+const user = k => { if (demo) stopDemo(); audio(); if (stBusy()) { if (/[JXLM]/.test(k)) stAdvance(); return; } if (p && scene !== 'title' && !paused) press(k); };
 addEventListener('keydown', e => {
   if (e.code === 'F1') { e.preventDefault(); document.body.classList.toggle('dbg'); return; } // 測試功能：平常藏起來，按 F1 開關
   if (!$('tree').hidden) { if (e.code === 'Escape') closeTree(); return; } if (!$('chap').hidden) { if (e.code === 'Escape') $('chap').hidden = true; return; } if (stBusy() && e.code === 'Enter') { stAdvance(); return; }

@@ -5,7 +5,7 @@ let W = 480, T = 0, cam = 300, camV = 0, shake = 0, slowT = 0, slowF = 1, flashA
 const opt = { log: false, slow: false, box: false, fight: false, snd: true, guide: true, quip: true }; try { opt.quip = localStorage.getItem('nr-quip') !== '0'; } catch (e) {} try { opt.guide = localStorage.getItem('pe-guide') !== '0'; } catch (e) {}
 let scene = 'title', paused = false, wave = 0, waveT = 0;
 
-/* ───────── 輸入：方向＋攻J 跳K 閃L 技X 面具1-4 ───────── */
+/* ───────── 輸入：方向＋攻J 閃L 技X 面具1-4 ───────── */
 const held = {}, buf = {}; let dirT = -99, dirK = null, tap = { k: null, t: -99 };
 const DIRM = { u: 3, d: 1, l: 2, r: 0 }, cons = {}; let MT = -99, mUsed = true, mRel = 0;
 const curDir = () => held[dirK] ? dirK : ['u', 'd', 'l', 'r'].find(q => held[q]);
@@ -32,7 +32,6 @@ function press(k) {
   }
   if (k === 'L') buf.L = { t: T };
   if (k === 'J' || k === 'X') { p.mashN = (p.mashN || 0) + 1; const o = buf.J; buf.J = { t: T, x: k === 'X', k: inDir() }; if (ST.ls && ST.ls.q && o) { o.q = [...(o.q || []), buf.J].slice(0, 3); buf.J = o; } } // 教學時按太快也不會漏掉
-  if (k === 'K') buf.K = { t: T };
   if ('1234'.includes(k)) { p.swN = (p.swN || 0) + 1; buf.M = { t: T, t0: T, m: +k - 1, hs: p.hs, n: p.swN }; }
 }
 function release(k) { held[k] = false; cons[k] = false; if (k === 'M' && !mUsed) mRel = T; if ((k === 'r' && p.run === 1) || (k === 'l' && p.run === -1)) p.run = 0; }
@@ -149,10 +148,6 @@ const chgLv = () => p.chgT >= 72 ? 3 : p.chgT >= 40 ? 2 : p.chgT >= 14 ? 1 : 0;
 const canCancel = () => !p.held && (!p.mv || p.t >= p.mv.c || (p.hit && p.t >= p.mv.hc - (p.m === 0 && combo.n >= 10 && has('j5') ? 4 : 0) - (cbHas('k03') ? 4 : 0)));
 const canSwitch = () => p.held ? false : p.mv ? p.chg || (p.mv.id === 'sw' ? p.t >= 5 : p.t >= p.mv.sw) : true;
 const derive = () => (!combo.n || p.swr > 0) && p.st !== 'hurt' && p.st !== 'down' && ((p.mv && p.mv.id !== 'sw') || p.link > 0 || !!p.run || p.st === 'roll');
-function jump(chase) {
-  p.mv = null; p.st = 'free'; p.vy = 6.5; p.y = Math.max(p.y, .1); p.jumps++; serial++; sfx('jump'); ring(p.x, p.y, p.z, '#c8d8ff', 20, 10); burst(p.x, p.y, p.z, 6, ['#9db4e8', '#dbe8ff'], 2.4, { a: Math.PI / 2, sp: 1.2 });
-  const e = chase && near(130); if (e) { p.vx = clamp((e.x - p.dir * 24 - p.x) / 16, -3, 4); p.vy = 6.9; } else p.vx = ((held.r ? 1 : 0) - (held.l ? 1 : 0)) * (p.run ? 3.4 : 2);
-}
 function act() { // 依優先順序處理輸入緩衝
   let b;
   if ((b = fresh('M', 20)) && canSwitch()) {
@@ -162,7 +157,7 @@ function act() { // 依優先順序處理輸入緩衝
   if (p.chg) { if ((b = fresh('L', 10))) { buf.L = null; p.mv = null; p.st = 'free'; roll(); return true; } return false; }
   if ((b = fresh('L', 14)) && p.st !== 'roll' && !p.held) { // 閃：出招途中也能閃，空中是衝刺
     if (p.y <= 0) { if (!p.mv || p.t >= 3 || canCancel()) { buf.L = null; roll(); return true; } }
-    else if (canCancel()) { const max = (p.m === 3 ? 2 : 1) + (has('l2') ? 1 : 0); buf.L = null; if (p.dashes < max) { p.dashes++; if (held.l) p.dir = -1; if (held.r) p.dir = 1; begin('lad'); p.vx = p.dir * 6.2; p.vy = 1.6; return true; } } }
+    else if (canCancel()) { const max = (p.m === 3 ? 2 : 1) + (has('l2') ? 2 : 0); buf.L = null; if (p.dashes < max) { p.dashes++; if (held.l) p.dir = -1; if (held.r) p.dir = 1; begin('lad'); p.vx = p.dir * 6.2; p.vy = 1.6; return true; } } }
   if (!canCancel()) return false;
   const K = KIT[p.m], g = p.y <= 0, mv = p.mv;
   if ((b = fresh('J'))) {
@@ -172,9 +167,6 @@ function act() { // 依優先順序處理輸入緩衝
     else id = pickMv(a.c, g); if (!id) { if (!mv || p.t >= mv.len - 3) buf.J = null; return false; }
     if (mv && mv === MV[id] && b.x && !p.hit && p.t < mv.len - 4) return false;
     buf.J = b.q && b.q.length ? { ...b.q[0], t: T, q: b.q.slice(1) } : null; if (begin(id, { d: a.d, boost: tq ? TBOOST[tq.t] * (TX[tq.id] || 1) : 1 })) { p.run = 0; if (tq) techGo(tq); else { p.cn = (p.cn || 0) + 1; p.em = new Set([...(p.em || [])].filter(m => m !== p.m).concat(p.m)); p.swr = (p.swr || 0) + 1; } return true; } [p.cs, p.fin, p.chd, p.ca, p.auN, p.adN, p.cd, p.cn, p.em] = s0;
-  }
-  if ((b = fresh('K'))) {
-    const max = (p.m === 3 ? 2 : 1) + (has('l2') ? 1 : 0); if (g || p.jumps < max || (p.hit && p.jumps < max + 1)) { buf.K = null; p.ca = 0; jump(p.hit); return true; }
   }
   return false;
 }
@@ -282,7 +274,7 @@ function updPlayer() {
   if (p.mv && p.y <= 0 && !p.chg) p.vx *= .86; if (p.mv && p.y > 0 && !p.mv.dive2 && !p.mv.dive) p.vx *= .965;
   if (!p.mv && ix) { cons.l = cons.r = false; } p.x = clamp(p.x + p.vx, 18, WORLD - 18); p.z = clamp(p.z, 172, 258);
   if (p.y > 0 || p.vy > 0) {
-    const mv = p.mv, hang = mv && !mv.slam && p.vy < 2 && !mv.dive && !mv.dive2; const flt = p.vy < 0 && held.K && (!mv && p.m === 2 || p.m === 3 && has('lh') && !(mv && (mv.slam || mv.dive || mv.dive2)));
+    const mv = p.mv, hang = mv && !mv.slam && p.vy < 2 && !mv.dive && !mv.dive2; const flt = p.vy < 0 && held.L && (!mv && p.m === 2 || p.m === 3 && has('lh') && !(mv && (mv.slam || mv.dive || mv.dive2)));
     p.vy -= p.chg ? 0 : hang ? .13 : flt ? .06 : .33; if (p.y > 140 && p.vy > 0) p.vy *= .72; if (p.y > 185) p.vy = Math.min(p.vy, -1.5); p.y += p.vy;
     if (p.y <= 0) { p.y = 0; p.vy = 0; p.jumps = 0; p.dashes = 0; burst(p.x, 0, p.z, 6, ['#9db4e8', '#dbe8ff'], 2.4, { a: Math.PI / 2, sp: 1.3, s: 2 }); if (mv && (mv.air || mv.land) && !mv.slam && p.t > 4) { const h = p.hit; endMove(); p.link = 24; p.landT = h ? 3 : 7; p.vx *= .4; sfx('land'); } else if (!mv) { p.landT = 5; sfx('land'); } }
   } else { p.jumps = 0; p.dashes = 0; p.ca = 0; p.auN = p.adN = p.afN = 0; }
@@ -380,11 +372,11 @@ function foeAttack(e, dx, dz, ad, pose) {
   if (e.at === 'punch') { // 二連拳
     if (t < w) wind(P.chg); else if (t < w + 14) pose(P.smashF, .6); else if (t < w + 20) pose(P.crossW, .5); else pose(P.cross, .6);
     if (t === w) { e.vx = e.dir * 3; foeArc(e, 38, -30, 110); } if (t >= w && t < w + 5) foeHit(e, 46, e.dmg, false); if (t === w + 19) { e.did = 0; e.vx = e.dir * 3.4; foeArc(e, 40, 20, 130); } if (t >= w + 20 && t < w + 25) foeHit(e, 48, e.dmg, false); end(w + 46);
-  } else if (e.at === 'leap') { // 跳踢：可用閃避、跳躍或對空招打下來
+  } else if (e.at === 'leap') { // 跳踢：可用閃避或對空招打下來
     if (t < w) wind(P.land); if (t === w) { e.vy = 4.6; e.y = .1; e.vx = e.dir * clamp(ad / 26, 2.4, 5); sfx('jump'); sfx('dash'); }
     if (t > w && e.y > 0) { e.vy -= .24; e.y += e.vy; pose(P.dive, .5); foeHit(e, 36, e.dmg, true, 16, 44); if (e.y <= 0) { e.y = 0; e.vx = 0; e.t = w + 60; burst(e.x, 0, e.z, 6, ['#dfe6e6', '#a9b3b8'], 2.6, { a: Math.PI / 2, sp: 1.2 }); } } else if (t > w) pose(P.land, .5); end(w + 90);
   } else if (e.at === 'bash') { if (t < w) wind(P.guard, .8); else pose(P.thr, .6); if (t === w) { e.vx = e.dir * 5.5; sfx('swing', true); } if (t >= w && t < w + 8 && foeHit(e, 42, e.dmg, true)) { sfx('guard'); e.vx = 0; } end(w + 34, 80); }
-  else if (e.at === 'slam') { // 震地：跳起來就能躲
+  else if (e.at === 'slam') { // 震地：閃開或人在空中就能躲
     if (t < w) wind(P.chgUp); else pose(P.over, .6); if (t === w) { sfx('boom'); kick(7); const X = e.x + e.dir * 28; foeArc(e, 46, 215, 30); ring(X, 0, e.z, '#ffffff', 92, 20); ring(X, 0, e.z, '#c9a53c', 70, 16); add({ k: 'crack', x: X, y: 0, z: e.z, r: 44, life: 60, s: uid++ }); debris(X, 2, e.z, 16, ['#8a8f92', '#dfe6e6'], 4); swingProps(X - 60, X + 60, 0, 40, e.z, 26, 'f' + e.id + T, e.dir, false); if (Math.abs(p.x - X) < 84 && Math.abs(dz) < 34 && p.y < 12) hurtPlayer(e.dmg, e.dir, true, e); } end(w + 44, 80);
   } else if (e.at === 'charge') { // 衝撞：撞空會撞上東西暈住
     if (t < w) { wind(P.chg, .9); if (t % 8 === 0) burst(e.x - e.dir * 14, 1, e.z, 4, ['#dfe6e6', '#a9b3b8'], 3, { a: Math.PI / 2, sp: 1 }); } else if (t < w + 44) { e.vx = e.dir * 5.2; e.ph += .4; const q = walkPose(P.tackle, e.ph, 46, 0, 10); pose(q, .6); foeHit(e, 34, e.dmg, true, 18); if (T % 4 === 0) burst(e.x, 1, e.z, 2, ['#dfe6e6'], 2.6, { a: Math.PI / 2, sp: 1 }); const hitP = props.find(q => q.st === 'ok' && !PK[q.k].hang && Math.abs(q.x - e.x) < 22 && Math.abs(q.z - e.z) < 20), wall = e.x < 24 || e.x > WORLD - 24; if (hitP || wall) { if (hitP) hitProp(hitP, e.dir, true); if (/^atk$/.test(e.st)) { e.st = 'hurt'; e.t = -50; e.vx = -e.dir * 2; kick(8); sfx('boom'); add({ k: 'word', s: '撞暈了', x: e.x, y: 84, z: e.z, c: '#ffe9a0', life: 60 }); } } } end(w + 74, 90);

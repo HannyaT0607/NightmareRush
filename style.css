@@ -61,7 +61,7 @@ kbd{--bd:var(--line);font:var(--fs)/1.2 var(--ui);background:var(--ink);padding:
 .touch #btns{display:block;position:relative;width:228px;height:176px;pointer-events:auto}
 #btns button{position:absolute;width:66px;height:66px;background:var(--dk) 0 0/100% 100%;image-rendering:pixelated;touch-action:none;display:grid;place-items:center;color:var(--bone)}#btns .dn{transform:translateY(3px)}
 #btns i{position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);font-size:var(--fs);line-height:1;white-space:nowrap;color:var(--e)}
-#btns .j{width:86px;height:86px;right:0;bottom:16px;background-image:var(--dj);color:var(--ink)}#btns .k{right:94px;bottom:18px}#btns .l{right:74px;top:0}#btns .x{right:0;top:0}#btns .m{right:152px;bottom:58px;width:76px;height:76px;background-image:var(--dm);color:#fff}
+#btns .j{width:86px;height:86px;right:0;bottom:16px;background-image:var(--dj);color:var(--ink)}#btns .l{right:94px;bottom:10px}#btns .x{right:38px;top:0}#btns .m{right:152px;bottom:58px;width:76px;height:76px;background-image:var(--dm);color:#fff}
 
 @media(orientation:portrait){
  .touch #stage{flex:none;height:min(54dvh,118vw)}
