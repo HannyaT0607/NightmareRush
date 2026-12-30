@@ -21,8 +21,16 @@ The story deals with bullying and domestic abuse. 故事內容涉及霸凌與家
 | Skill 技（連段收尾） | `Space` 空白鍵, press it after 2 or 3 hits 打兩三下之後再按 | Skill 技 |
 | Test tools 測試按鈕 | `F1` | |
 
-There is no jump button: three upward hits carry you and the enemy into the air, and dodge becomes an air dash up there.
-沒有跳躍鍵：往上連打三下，就會帶著敵人一起升空；在空中按閃避是衝刺。
+Each mask has its own job, and the right switch lands an extra relay attack:
+每張面具各有分工，換到對的那一張就會多出一記「接力」：
+
+- **Joy 喜**: opener, launches enemies 起手，把人帶上天
+- **Rage 怒**: finisher, can't launch but smashes anyone airborne or trapped 終結，自己打不上去，專打浮空和被關住的人
+- **Sorrow 哀**: control, slows, holds enemies up and traps them 控場，讓人變慢、托在空中、關起來
+- **Mirth 樂**: air combat, follows enemies up 空戰，跟著敵人上天
+
+There is no jump button. In the air, dodge becomes an air dash.
+沒有跳躍鍵，在空中按閃避是衝刺。
 
 Build a combo, then finish it with Skill: the hit count, the direction and the masks you used decide which finisher comes out. Landing combo hits fills the emotion bar, and finishers spend it.
 先打連段，再用「技」收尾：打了幾下、推哪個方向、用過哪些面具，都會決定收尾是哪一招。情緒條靠連段累積，靠收尾技花掉。

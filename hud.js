@@ -20,7 +20,7 @@ const peek = c => { // 借用真正的選招規則，看完再把狀態放回去
   const s = [p.cs, p.fin, p.chd, p.ca, p.auN, p.adN, p.afN, p.cd, p.lastE, p.cn, p.em], id = pickMv(c, p.y <= 0); [p.cs, p.fin, p.chd, p.ca, p.auN, p.adN, p.afN, p.cd, p.lastE, p.cn, p.em] = s; return id && MV[id] ? MV[id].n : null;
 };
 const peekMask = m => { // 換成 m 會接出什麼：複合情緒、派生，或只是換面
-  const plain = { n: '換成' + EMO[m].n }; if (!derive()) return plain;
+  const plain = { n: '換成' + EMO[m].n }; if (!derive()) return plain; const r = relayOf(m); if (r) return { n: r.n, k: 1, d: 1 };
   const x = 'x' + m + p.cd, t = 't' + p.m + m; if (p.cd && p.cd !== 'n' && !locked(x) && MV[x]) return { n: MV[x].n, d: 1 }; return locked(t) || !MV[t] ? plain : { n: MV[t].n, d: 1 };
 };
 const DSC = ['', 'r', 'l', 'u', 'd'], DAR = { '': '', r: '→', l: '←', u: '↑', d: '↓' }, MSD = { r: 0, d: 1, l: 2, u: 3 }; let gdS = -1, gdRow = null, gdF = null, gdT = 0;
