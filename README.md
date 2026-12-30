@@ -1,0 +1,45 @@
+# Nightmare Rush 夢魘快打
+
+![Nightmare Rush](cover.png)
+
+**[▶ Play in the browser 直接開來玩](https://hannyat0607.github.io/ProjectEmotion/)**
+
+A pixel-art beat 'em up set on a rainy street in Taiwan. An office worker who has spent years swallowing his feelings walks back through the places he came from, and finds four masks: Joy, Rage, Sorrow and Mirth.
+
+像素風橫版動作遊戲，場景是下著雨的台灣街頭。一個習慣把情緒吞下去的上班族，在夜裡走回從前的街道、學校和老家，一張一張找回喜、怒、哀、樂四張面具。
+
+The story deals with bullying and domestic abuse. 故事內容涉及霸凌與家庭暴力。
+
+## Controls 操作
+
+| | Keyboard 鍵盤 | Touch 觸控 |
+|---|---|---|
+| Move 移動 | `WASD` / arrows 方向鍵, double-tap to run 連按兩下跑 | Stick 搖桿 |
+| Attack 攻擊 | `J` / `Z`, add a direction for a different combo 加方向會打出不同連段 | Hit 攻 |
+| Jump 跳 | `K` / `X` | Jump 跳 |
+| Dodge 閃避 | `L` / `C` | Dodge 閃 |
+| Switch mask 換面 | Hold `U` + direction 按住再推方向 | Hold Mask 按住換面 |
+| Skill 技能 | `Space` 空白鍵 | Skill 技 |
+| Test tools 測試按鈕 | `F1` | |
+
+The language follows your browser. Change it from the title screen or the settings.
+語言會跟著瀏覽器，也可以在首頁右上角或設定裡切換。
+
+## Run it locally 在自己電腦上跑
+
+No build step. Serve the folder with any static server, for example:
+不用編譯，用任何靜態伺服器開啟資料夾就好，例如：
+
+```
+python3 -m http.server 8000
+```
+
+Then open 然後開啟 <http://localhost:8000>.
+
+## Credits 素材來源
+
+- **Cubic 11** font by ACh-K, free font licence ([text](licenses/Cubic11.txt)); subset included 收錄子集
+- **Yuji Syuku** font by Kinuta Font Factory, SIL Open Font License 1.1 ([text](licenses/YujiSyuku-OFL.txt)); subset included 收錄子集
+- Instrument samples 樂器取樣: **VSCO 2 Community Edition** and **VCSL**, Versilian Studios / Sam Gossner, CC0
+- **Battle Theme A** by cynicmusic, CC0
+- Erik Satie, *Gymnopédie No. 1*, and the Westminster chimes: public domain 公有領域
