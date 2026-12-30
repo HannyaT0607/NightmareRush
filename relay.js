@@ -16,7 +16,7 @@ const RELAY = {
 };
 const stOf = e => ({ bub: e.st === 'bub', air: e.st === 'air' && e.y > 6 || e.y > 14, burn: e.burn > 0, slow: e.slow > 0, down: e.st === 'down', stun: e.dz > 0 || e.st === 'hurt' && e.stun >= 60 });
 function relayOf(m) { // 現在換成 m，對眼前這個敵人會接出哪一種
-  const e = p.lastE && live(p.lastE) && Math.abs(p.lastE.x - p.x) < 210 ? p.lastE : near(120, true); if (!e || !live(e) || e.inv > 0 || e.wh > 0) return null; const s = stOf(e);
+  const cage = m === 1 && foes.find(q => q.st === 'bub' && live(q) && Math.abs(q.x - p.x) < 210 && Math.abs(q.z - p.z) < 60), e = cage || (p.lastE && live(p.lastE) && Math.abs(p.lastE.x - p.x) < 210 ? p.lastE : near(120, true)); if (!e || !live(e) || e.inv > 0 || e.wh > 0) return null; const s = stOf(e);
   const k = m === 1 ? s.bub ? 'burst' : s.air ? 'smash' : null : m === 3 ? s.air ? 'chase' : s.burn ? 'spread' : null : m === 2 ? s.burn ? 'steam' : s.air ? 'hold' : null : s.down ? 'lift' : s.bub || s.slow || s.stun ? 'rush' : null;
   return k && { k, e, n: RELAY[k].n };
 }
