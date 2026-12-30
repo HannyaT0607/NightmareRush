@@ -64,7 +64,7 @@ const TBOOST = [1, 1.35, 1.6, 1.15, 2.1], TX = { jd: 2.4, ju: 1.3, ld: 2.4, lu: 
 function techGo(q) { // 出手的瞬間：越後面的技，停頓和光越重
   p.cn = 0; p.em = new Set(); p.cs = 0; p.fin = false; p.chd = 0; p.swr = 1; p.mpF = 16; p.addT = q.t === 2 ? ((MV[q.id].h[0] || [0])[0] || +Object.keys(MV[q.id].ev || { 10: 0 })[0]) + 3 : 0;
   sfx('charge', Math.min(3, q.t)); p.glow = 10 + q.t * 4; ring(p.x, p.y + 28, p.z, EMO[p.m].l, 30 + q.t * 16, 12 + q.t * 3, 1); burst(p.x, p.y + 28, p.z, 6 + q.t * 6, emo(p.m), 3 + q.t);
-  if (q.t >= 3) { slowT = q.t === 4 ? 14 : 8; slowF = .35; zoom = .03; kick(4, .16, EMO[p.m].c); p.aura = p.auraN = 70; p.inv = Math.max(p.inv, 12); } if (q.t === 4) compoundGo(q.id);
+  if (q.t >= 3) { slowT = q.t === 4 ? 14 : 8; slowF = .35; zoom = .03; kick(4, .16, EMO[p.m].c); p.aura = p.auraN = 70; p.inv = Math.max(p.inv, 12); } if (q.t === 4) compoundGo(q.id); scTech(q.t);
 }
 /* 連段打中才會漲情緒，越後面的一下漲越多；換面派生和技本身不漲 */
 function mpHit(mv) { if (mv.tech || mv.tr || p.gs === serial) return 0; p.gs = serial; return [6, 8, 10, 12][clamp((p.cn || 1) - 1, 0, 3)] * (p.m === 0 ? 1.5 : 1); }

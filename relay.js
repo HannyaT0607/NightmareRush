@@ -33,7 +33,7 @@ const RGO = {
 /* 換面派生一打中就引爆；太久沒打中就算了 */
 function relayHit() {
   const r = p.rly; if (!r || T - r.t > 60) return; p.rly = null; if (!live(r.e)) return; const from = r.from, m = p.m;
-  later(1, () => { if (!live(r.e)) return; RGO[r.k](r.e); }); p.cn = (p.cn || 0) + 1; p.mp = Math.min(100, p.mp + 8); combo.sc += 10; combo.rel = (combo.rel || 0) + 1; combo.cx = r.n; combo.cxT = T; combo.cxM = [from, m];
+  later(1, () => { if (!live(r.e)) return; RGO[r.k](r.e); }); p.cn = (p.cn || 0) + 1; p.mp = Math.min(100, p.mp + 8); combo.sc += 10; scAdd('relay', 500, scMul()); combo.rel = (combo.rel || 0) + 1; combo.cx = r.n; combo.cxT = T; combo.cxM = [from, m];
   add({ k: 'word', s: r.n, x: r.e.x, y: Math.min(150, r.e.y + 88), z: r.e.z, c: EMO[m].l, life: 56 }); sfx('perfect'); sfx('learn'); slowT = Math.max(slowT, 10); slowF = .35; zoom = .03; for (const [i, q] of [[0, from], [1, m]]) ring(r.e.x, r.e.y + 30, r.e.z, EMO[q].l, 44 + i * 26, 14 + i * 4, 1); if (ST.ls) ST.ls.log.push({ n: r.n, m, tr: 1 });
 }
 /* 每張面具本來就擅長的事 */

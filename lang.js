@@ -3,6 +3,16 @@
 let LANG = 'zh'; try { LANG = localStorage.getItem('nr-lang') || (/^zh/i.test(navigator.language || 'zh') ? 'zh' : 'en'); } catch (e) {}
 const isEN = LANG === 'en';
 const EN = {
+"打中": "Hits",
+"長連段": "Long combos",
+"收尾技": "Finishers",
+"借用場景": "Scenery",
+"過關獎勵": "Clear bonus",
+"新紀錄": "New record",
+"分": "points",
+"一次過關": "First try",
+"完全沒受傷": "Untouched",
+"幾乎沒受傷": "Barely a scratch",
 "擊落": "Shot Down",
 "捏爆": "Burst",
 "追上天": "Sky Chase",
@@ -1574,6 +1584,7 @@ const EN = {
 };
 /* 帶變數的句子 */
 const ENP = [
+  [/^最高 ([\d,]+)$/, 'Best $1'],
   [/^(.+的人)，換成$/, (a, s) => t_(s) + ' →'],
   [/^(.+)・強$/, (a, s) => t_(s) + ' +'],
   [/^對方張開了護盾，要換成「(.)」才打得破$/, (a, m) => `They raised a shield! Only ${t_(m)} can break it`],
