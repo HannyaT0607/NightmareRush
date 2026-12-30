@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 const cv = $('game'), cx = cv.getContext('2d');
 let W = 480, T = 0, cam = 300, camV = 0, shake = 0, slowT = 0, slowF = 1, flashA = 0, flashC = '#fff';
-const opt = { log: false, slow: false, box: false, fight: false, snd: true, guide: true }; try { opt.guide = localStorage.getItem('pe-guide') !== '0'; } catch (e) {}
+const opt = { log: false, slow: false, box: false, fight: false, snd: true, guide: true, quip: true }; try { opt.quip = localStorage.getItem('nr-quip') !== '0'; } catch (e) {} try { opt.guide = localStorage.getItem('pe-guide') !== '0'; } catch (e) {}
 let scene = 'title', paused = false, wave = 0, waveT = 0;
 
 /* ───────── 輸入：方向＋攻J 跳K 閃L 技X 面具1-4 ───────── */
@@ -31,7 +31,7 @@ function press(k) {
     tap = { k, t: T }; dirT = T; dirK = k; return;
   }
   if (k === 'L') buf.L = { t: T };
-  if (k === 'J' || k === 'X') { p.mashN = (p.mashN || 0) + 1; buf.J = { t: T, x: k === 'X', k: inDir() }; }
+  if (k === 'J' || k === 'X') { p.mashN = (p.mashN || 0) + 1; const o = buf.J; buf.J = { t: T, x: k === 'X', k: inDir() }; if (ST.ls && ST.ls.q && o && k === 'J') { o.q = [...(o.q || []), buf.J].slice(0, 3); buf.J = o; } } // 教學時按太快也不會漏掉
   if (k === 'K') buf.K = { t: T };
   if ('1234'.includes(k)) { p.swN = (p.swN || 0) + 1; buf.M = { t: T, t0: T, m: +k - 1, hs: p.hs, n: p.swN }; }
 }
@@ -131,7 +131,7 @@ function begin(id, o = {}) {
   else if (!wasG) p.vy = Math.max(p.vy, 1) > 3 ? p.vy : 1.1;
   if (wasG && !mv.air) p.vx *= .5;
   if (mv.inv) p.inv = Math.max(p.inv, mv.inv);
-  if (mv.n && id !== 'sw') { combo.log.push({ n: mv.n, m: p.m, tr: mv.tr }); if (combo.log.length > 14) combo.log.shift(); }
+  if (mv.n && id !== 'sw') { combo.log.push({ n: mv.n, m: p.m, tr: mv.tr }); if (combo.log.length > 14) combo.log.shift(); if (ST.ls) { ST.ls.log.push(mv.n); if (ST.ls.log.length > 40) ST.ls.log.shift(); } }
   return true;
 }
 function changeMask(m, trans, perfect) {
@@ -171,7 +171,7 @@ function act() { // 依優先順序處理輸入緩衝
     else if (p.pd > 0 && tgtOf()) { id = CHN[p.m].c; p.pd = 0; chase = true; p.cs = 3; p.fin = true; p.chd = 1; }
     else id = pickMv(a.c, g); if (!id) { if (!mv || p.t >= mv.len - 3) buf.J = null; return false; }
     if (mv && mv === MV[id] && b.x && !p.hit && p.t < mv.len - 4) return false;
-    buf.J = null; if (begin(id, { d: a.d })) { p.run = 0; return true; } [p.cs, p.fin, p.chd, p.ca, p.auN, p.adN, p.cd] = s0;
+    buf.J = b.q && b.q.length ? { ...b.q[0], t: T, q: b.q.slice(1) } : null; if (begin(id, { d: a.d })) { p.run = 0; return true; } [p.cs, p.fin, p.chd, p.ca, p.auN, p.adN, p.cd] = s0;
   }
   if ((b = fresh('K'))) {
     const max = (p.m === 3 ? 2 : 1) + (has('l2') ? 1 : 0); if (g || p.jumps < max || (p.hit && p.jumps < max + 1)) { buf.K = null; p.ca = 0; jump(p.hit); return true; }
@@ -184,7 +184,7 @@ function pickMv(c, g) { // 這一下該接哪一招
     if (c === 'f' && p.afN !== 1) { p.afN = 1; p.ca = (p.ca || 0) + 1; p.cd = 'f'; return C.af; } p.cd = 'n'; return C.air[(p.ca = (p.ca || 0) + 1) - 1];
   }
   if (p.run && !p.mv) { p.cs = 1; p.fin = false; p.chd = 0; p.cd = 'f'; return KIT[p.m].run; }
-  const near_ = p.hit > 0 || T - (p.lastHT ?? -99) < 44;
+  const near_ = p.hit > 0 || T - (p.lastHT ?? -99) < (ST.ls ? 120 : 44);
   if (p.fin) { if (near_ && (p.chd || 0) < 1) { p.chd = (p.chd || 0) + 1; p.cd = 'n'; return C.c; } if (p.mv) return null; resetCh(); }
   const L = C[c], i = Math.min(p.cs || 0, L.length - 1); p.cs = i + 1; p.fin = p.cs >= L.length; p.cd = c; return L[i];
 }

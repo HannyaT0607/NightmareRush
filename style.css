@@ -177,3 +177,5 @@ body:not(.dbg) :is(#cAll,#tAll,#pBoss1,#pBoss2,label:has(#o-log),label:has(#o-sl
 #bLang{position:absolute;z-index:2;right:14px;top:14px;min-height:44px;padding:0 14px;font-size:var(--fs);color:var(--bone);border:0 solid transparent;border-image:var(--fi)}.play #bLang{display:none}
 :lang(en) #btns b{font:400 var(--fs)/1 var(--ui);letter-spacing:0}:lang(en) #btns .j b{font-size:var(--fm)}:lang(en) #dlg p,:lang(en) .in p,:lang(en) dd{line-height:1.5}
 #tree #tTabs{grid-template-columns:repeat(5,minmax(0,1fr))}#tTabs small{white-space:nowrap;letter-spacing:0}@media(max-width:760px){html[lang=en] #tTabs b canvas,html[lang=en] #tTabs b img{max-width:100%}}
+
+#cq{display:block;font-style:normal;white-space:nowrap;margin-top:7px;font-size:var(--fl);line-height:1.2;color:var(--bone)}#cq:empty{display:none}#cq.in{animation:cqi .26s steps(4)}@keyframes cqi{0%{transform:translateY(10px) scale(1.35);opacity:0}}#cq{transform-origin:0 50%}@media(prefers-reduced-motion:reduce){#cq.in{animation:none}}

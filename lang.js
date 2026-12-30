@@ -3,6 +3,11 @@
 let LANG = 'zh'; try { LANG = localStorage.getItem('nr-lang') || (/^zh/i.test(navigator.language || 'zh') ? 'zh' : 'en'); } catch (e) {}
 const isEN = LANG === 'en';
 const EN = {
+"連擊時跳出評語": "Combo commentary",
+"手先離開方向，只按「攻」就好": "Let go of the direction and just press Hit",
+"先往上推住不放，再按「攻」": "Hold up first, then press Hit",
+"往敵人那邊推住不放，再按「攻」": "Hold toward the enemy first, then press Hit",
+"往敵人的反方向推住不放，再按「攻」": "Hold away from the enemy first, then press Hit",
 "打中的瞬間換面，會接出不一樣的攻擊": "Switch masks just as a hit lands for a different attack",
 "哀可以站在遠處牽制，也可以把人困在水泡裡": "Sorrow can hold enemies off from afar, or trap them in bubbles",
 "出招表": "Moves",

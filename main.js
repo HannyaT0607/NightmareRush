@@ -217,12 +217,12 @@ function sheet(m) {
   $('trs').innerHTML = XR + '<h3>最後一下是「原地」</h3>' + TRANS.filter(([id]) => ownM(+id[1]) && ownM(+id[2])).map(([id, d]) => { const a = +id[1], b = +id[2]; return `<div style="--c:${EMO[b].c}"><small><b style="color:${EMO[a].c}">${EMO[a].n}</b> → <b style="color:${EMO[b].c}">${EMO[b].n}</b></small><strong>${MV[id].n}</strong><span>${locked(id) ? `技能樹「${SK[LOCK[id]].n}」學會後可用` : d}</span></div>`; }).join('');
 }
 $('demos').innerHTML = DEMOS.map((d, i) => `<button data-demo="${i}"><strong>${d.n}</strong><span>${d.d}</span></button>`).join('');
-const OPTS = [['guide', '顯示簡易招式表（開打後會變淡）'], ['log', '顯示招式紀錄'], ['fight', '敵人會反擊（練習模式）'], ['slow', '半速播放'], ['box', '顯示判定框'], ['snd', '聲音（音樂和音效）']];
+const OPTS = [['guide', '顯示簡易招式表（開打後會變淡）'], ['quip', '連擊時跳出評語'], ['log', '顯示招式紀錄'], ['fight', '敵人會反擊（練習模式）'], ['slow', '半速播放'], ['box', '顯示判定框'], ['snd', '聲音（音樂和音效）']];
 $('opts').innerHTML = OPTS.map(([k, n]) => `<label><input type="checkbox" id="o-${k}" ${opt[k] ? 'checked' : ''}>${n}</label>`).join('');
 $('opts').insertAdjacentHTML('beforeend', [['mus', '音樂音量'], ['fx', '打擊與動作音量'], ['amb', '雨聲音量']].map(([k, n]) => `<label class="vol">${n}<input type="range" id="v-${k}" min="0" max="100" value="${Math.round(vol[k] * 100)}"></label>`).join(''));
 $('opts').insertAdjacentHTML('beforeend', `<label class="vol">畫面震動<input type="range" id="v-shk" min="0" max="100" value="${Math.round(power.v * 100)}"></label>`); $('v-shk').oninput = e => { power.v = e.target.value / 100; try { localStorage.setItem('yuye-shk', power.v); } catch (_) {} };
 for (const k of ['mus', 'fx', 'amb']) { $('v-' + k).oninput = e => { vol[k] = e.target.value / 100; audio(); setSnd(); }; $('v-' + k).onchange = () => { if (k === 'fx') sfx('hit', { h: true, m: p.m }); }; }
-OPTS.forEach(([k]) => $('o-' + k).onchange = e => { opt[k] = e.target.checked; if (k === 'fight') setFight(opt.fight); if (k === 'log') document.body.classList.toggle('nolog', !opt.log); if (k === 'snd') { audio(); setSnd(); } if (k === 'guide') try { localStorage.setItem('pe-guide', opt.guide ? 1 : 0); } catch (_) {} });
+OPTS.forEach(([k]) => $('o-' + k).onchange = e => { opt[k] = e.target.checked; if (k === 'fight') setFight(opt.fight); if (k === 'log') document.body.classList.toggle('nolog', !opt.log); if (k === 'snd') { audio(); setSnd(); } if (k === 'quip') try { localStorage.setItem('nr-quip', opt.quip ? 1 : 0); } catch (_) {} if (k === 'guide') try { localStorage.setItem('pe-guide', opt.guide ? 1 : 0); } catch (_) {} });
 $('panel').onclick = e => { const t = e.target.closest('button'); if (!t) return; if (t.dataset.tab) sheet(+t.dataset.tab); if (t.dataset.demo) { audio(); $('title').hidden = true; document.body.classList.add('play'); document.body.classList.add('train'); panel(false); playDemo(+t.dataset.demo); } };
 $('bTrain').onclick = $('pTrain').onclick = () => go('train'); $('bFight').onclick = $('pFight').onclick = () => go('battle', 0); $('bFight2').onclick = $('pFight2').onclick = () => go('battle', 1); $('pBoss1').onclick = () => go('battle', 0, 1); $('pBoss2').onclick = () => go('battle', 1, 1); $('again').onclick = () => ST.on ? stAgain() : go('battle', nextSt, scene === 'over' && wave >= STAGES[stage].w.length); $('toTrain').onclick = () => go('train');
 $('bDemo').onclick = () => { audio(); $('title').hidden = true; document.body.classList.add('play'); document.body.classList.add('train'); playDemo(0); };
@@ -264,7 +264,7 @@ function step(n = 1) { for (let i = 0; i < n; i++) { tick(); if (slowT > 0) slow
 function frame(now) {
   requestAnimationFrame(frame); let dt = Math.min(50, now - last); last = now;
   if (!paused) { acc += dt * (slowT > 0 ? slowF : 1) * (opt.slow ? .5 : 1); while (acc >= 16.6) { acc -= 16.6; if (scene === 'title' && T % 110 === 109) { p.mv = null; changeMask((p.m + 1) % 4, false); } step(); } }
-  AL = paused ? 0 : clamp(acc / 16.6, 0, 1); smooth(render); hud(); if (scene !== 'title') hud2(); stUI(); drawHUD(); musTick();
+  AL = paused ? 0 : clamp(acc / 16.6, 0, 1); smooth(render); hud(); if (scene !== 'title') { hud2(); quip(); } stUI(); drawHUD(); musTick();
 }
 /* 慢動作時位置也補間，不會一格一格跳 */
 function smooth(fn) { if (!(slowT > 0) || paused) return fn(); const L = [p, ...foes, ...shots].filter(q => q.lx !== undefined && Math.abs(q.lx - q.x) < 40 && Math.abs(q.ly - q.y) < 40), K = L.map(q => [q.x, q.y]); L.forEach(q => { q.x = lerp(q.lx, q.x, AL); q.y = lerp(q.ly, q.y, AL); }); const D0 = fx.filter(f => f.k === 'dot'), DK = D0.map(f => [f.x, f.y]); D0.forEach(f => { f.x += f.vx * AL; f.y += f.vy * AL; }); fn(); L.forEach((q, i) => { [q.x, q.y] = K[i]; }); D0.forEach((f, i) => { [f.x, f.y] = DK[i]; }); }

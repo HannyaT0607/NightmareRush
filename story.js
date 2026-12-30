@@ -12,11 +12,11 @@ const MASKTXT = [
 ];
 /* 連段教學：k 按鍵、need [招式名, 亮到第幾格]、m 開始時戴哪張、own 學完送的技能 */
 const LESSON = {
-  four: { n: '原地連段', d: '先不要推方向，連按四下「攻」', m: 0, k: ['攻', '攻', '攻', '攻'], need: [['刺拳', 1], ['直拳', 2], ['鉤拳', 3], ['笑門踢', 4]] },
-  lift: { n: '把人打上天', d: '搖桿往上推住，一直按「攻」，飛起來以後也繼續按', dk: '按住上，一直按「攻」，飛起來以後也繼續按', m: 0, k: ['↑攻', '↑攻', '↑攻', '攻', '攻'], need: [['挑肘', 1], ['頂膝', 2], ['沖天踢', 3], [/^空/, 4], [/^空|落日/, 5]] },
-  tech: { n: '打飛再追擊', d: '往敵人的方向推住，按三下「攻」，把人打飛以後再按一下', m: 0, face: 1, k: ['→攻', '→攻', '→攻', '攻'], need: [['墊步肘', 1], ['三連直拳', 2], ['推心掌', 3], ['追打', 4]] },
+  four: { n: '原地連段', h: '手先離開方向，只按「攻」就好', d: '先不要推方向，連按四下「攻」', m: 0, k: ['攻', '攻', '攻', '攻'], need: [['刺拳', 1], ['直拳', 2], ['鉤拳', 3], ['笑門踢', 4]] },
+  lift: { n: '把人打上天', h: '先往上推住不放，再按「攻」', d: '搖桿往上推住，一直按「攻」，飛起來以後也繼續按', dk: '按住上，一直按「攻」，飛起來以後也繼續按', m: 0, k: ['↑攻', '↑攻', '↑攻', '攻', '攻'], need: [['挑肘', 1], ['頂膝', 2], ['沖天踢', 3], [/^空/, 4], [/^空|落日/, 5]] },
+  tech: { n: '打飛再追擊', h: '往敵人那邊推住不放，再按「攻」', d: '往敵人的方向推住，按三下「攻」，把人打飛以後再按一下', m: 0, face: 1, k: ['→攻', '→攻', '→攻', '攻'], need: [['墊步肘', 1], ['三連直拳', 2], ['推心掌', 3], ['追打', 4]] },
   rise: { n: '中途換方向', d: '先往前打兩下，第三下改成往上推', m: 0, face: 1, own: ['jm0'], k: ['→攻', '→攻', '↑攻'], need: [['墊步肘', 1], ['三連直拳', 2], ['沖天踢', 3]] },
-  laugh: { n: '拉過來甩出去', d: '往敵人的反方向推住，一直按「攻」', m: 0, face: 1, own: ['jm1'], k: ['←攻', '←攻', '←攻'], need: [['回身肘', 1], ['勾到身邊', 2], ['甩到身後', 3]] },
+  laugh: { n: '拉過來甩出去', h: '往敵人的反方向推住不放，再按「攻」', d: '往敵人的反方向推住，一直按「攻」', m: 0, face: 1, own: ['jm1'], k: ['←攻', '←攻', '←攻'], need: [['回身肘', 1], ['勾到身邊', 2], ['甩到身後', 3]] },
   charge: { n: '蓄力', d: '不推方向，按住「攻」不要放，等身上亮到第二段再放開', m: 1, k: ['按住攻', '放開'], need: [[/^怒拳・(二|滿)/, 2]] },
   ward: { n: '打破護盾', d: '他頭上浮著哪張面具，就換成那一張來打', m: 0, ward: 1, k: ['變↓', '攻', '攻'], need: [] },
   turn: { n: '換面派生', d: '第二拳打中的時候，按住「變」往下推', dk: '第二拳打中的時候，按住 U 再按下', m: 0, own: ['ax'], k: ['攻', '攻', '變↓'], need: [['刺拳', 1], ['直拳', 2], ['笑裡藏刀', 3]] },
@@ -156,10 +156,13 @@ function stTick() {
 }
 /* ───────── 連段教學 ───────── */
 function lesson(id, init, next) {
-  const L = LESSON[id]; if (init) { ST.ls = { L, on: 0, ok: 0 }; ST.tipT = 0; sfx('ui'); p.hp = Math.min(100, p.hp + 20); addFoe(clamp(p.x + (p.x > WORLD - 340 ? -96 : 96), 30, WORLD - 30), p.z, 'n'); const e = foes[foes.length - 1]; e.tame = 1; if (L.ward !== undefined) { putWard(e, L.ward, 6, 1); ST.wb = -99; } if (ST.own[L.m] && p.m !== L.m) { changeMask(L.m, false); if (L.m === 0) p.pm = [1, 2, 3].find(m => ST.own[m]) ?? 0; } (L.own || []).forEach(k => { if (own.has(k)) return; own.add(k); saveSk(); }); own2ui(); }
+  const L = LESSON[id]; if (init) { ST.ls = { L, on: 0, ok: 0, log: [], q: !/變|按住/.test(L.k.join('')), idle: 0, bad: 0, n: 0 }; ST.tipT = 0; sfx('ui'); p.hp = Math.min(100, p.hp + 20); addFoe(clamp(p.x + (p.x > WORLD - 340 ? -96 : 96), 30, WORLD - 30), p.z, 'n'); const e = foes[foes.length - 1]; e.tame = 1; if (L.ward !== undefined) { putWard(e, L.ward, 6, 1); ST.wb = -99; } if (ST.own[L.m] && p.m !== L.m) { changeMask(L.m, false); if (L.m === 0) p.pm = [1, 2, 3].find(m => ST.own[m]) ?? 0; } (L.own || []).forEach(k => { if (own.has(k)) return; own.add(k); saveSk(); }); own2ui(); }
   const S = ST.ls; for (const e of foes) if (e.tame) { e.cool = 99; if (e.hp < e.max * .5 && !S.ok) e.hp = e.lag = e.max; } p.mp = Math.min(100, p.mp + 1);
+  if (S.q && buf.J) buf.J.t = T; // 按過的攻擊會排隊，不會過期
+  if (p.mv) S.idle = 0; else if (++S.idle < 100 && p.link > 0) p.link = Math.max(p.link, 3); // 按慢一點也接得上
+  { const e = foes.find(q => q.tame && q.hp > 0), dx = e ? e.x - p.x : 0, far = Math.abs(dx) - 30; if (e && p.mv && !p.mv.tr && p.y <= 0 && !p.hit && p.t < 9 && far > 0 && far < 130) { p.x += Math.sign(dx) * Math.min(far / 2.5, 9); p.z += clamp(e.z - p.z, -4, 4); } } // 站太遠會自己往前踏一步
   if (!S.ok && L.ward !== undefined) { const e = foes.find(q => q.tame); S.on = p.m === L.ward ? e && e.wh < 4 ? 2 : 1 : 0; if (ST.wb > 0) { S.ok = 1; sfx('learn'); } }
-  else if (!S.ok) { let c = 0, i = 0; for (const g of combo.log) { const w = L.need[i]; if (w && (w[0].test ? w[0].test(g.n) : w[0] === g.n)) c = L.need[i++][1]; else if (L.need[0][0] === g.n) { i = 1; c = L.need[0][1]; } } S.on = c; if (i >= L.need.length && (L.need.length < 2 || combo.n >= Math.min(L.need.length, 3) - (L.need.length < 2 ? 0 : 1))) { S.ok = 1; sfx('learn'); } }
+  else if (!S.ok) { let c = 0, i = 0, bad = 0; for (const n of S.log) { const w = L.need[i]; if (w && (w[0].test ? w[0].test(n) : w[0] === n)) { c = L.need[i++][1]; bad = 0; } else { bad++; if (L.need[0][0] === n) { i = 1; c = L.need[0][1]; } } } if (S.n !== S.log.length) { S.n = S.log.length; S.bad = bad >= 2 && L.h ? T : S.bad; } S.on = c; if (i >= L.need.length) { S.ok = 1; sfx('learn'); } }
   else if (S.ok === 1 || ++S.ok > 70) { if (S.ok === 1) { S.ok = 2; return; } endLesson(next); }
 }
 function endLesson(next) { for (const e of foes) if (e.tame) { e.tame = 0; e.wh = 0; e.hp = Math.min(e.hp, 40); e.cool = 70; } ST.ls = null; own2ui(); next(); } // 練完那個影子才開始還手，直接接下一波
@@ -168,7 +171,7 @@ function lessonHud(por) {
   const S = ST.ls, L = S.L, touch = document.body.classList.contains('touch'), KN = { 攻: 'J 攻', 跳: 'K 跳', 技: '空白 技', 按住攻: '按住 J' }, y = por ? 44 : 40; hText(S.ok ? '學會了：' + L.n : L.n, W / 2, y, S.ok ? '#ffd76a' : '#e9dfc4', .5);
   const ks = L.k.map(k => { if (L.face && p.dir < 0) k = k.replace(/[→←]/, c => c === '→' ? '←' : '→'); return touch ? k : KN[k] || k.replace('變', '按住 U ').replace('攻', ' J').replace('↑技', '↑ 空白').replace('按住 U ↓', '按住 U ↓'); }), wd = ks.map(k => pixText(k, 12, '#ffffff', '#0a0e12', false, CUBIC, 400).width + 6), gap = 4, tot = wd.reduce((a, b) => a + b + gap, -gap); let x = Math.round(W / 2 - tot / 2);
   ks.forEach((k, i) => { const lit = S.ok || i < S.on, now = !lit && i === S.on, w = wd[i], c = lit ? EMO[p.m].c : now && T % 40 < 24 ? '#f2f5f2' : '#6b7a82'; hr(x - 1, y + 17, w + 2, 19, '#0a0e12'); hr(x, y + 18, w, 17, c); hr(x + 1, y + 19, w - 2, 15, lit ? EMO[p.m].d : '#141b1f'); hText(k, x + w / 2, y + 19, lit || now ? '#ffffff' : '#a9b2b3', .5); x += w + gap; });
-  if (!S.ok) { wrapT(!touch && L.dk || L.d, W - 20).forEach((q, i) => hText(q, W / 2, y + 40 + i * 15, '#ffffff', .5)); }
+  if (!S.ok) { const hint = S.bad && T - S.bad < 200; wrapT(hint ? L.h : !touch && L.dk || L.d, W - 20).forEach((q, i) => hText(q, W / 2, y + 40 + i * 15, hint ? '#ffd76a' : '#ffffff', .5)); }
 }
 /* ───────── 對話 ───────── */
 const portC = {};
