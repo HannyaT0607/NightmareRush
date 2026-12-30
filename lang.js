@@ -3,6 +3,11 @@
 let LANG = 'zh'; try { LANG = localStorage.getItem('nr-lang') || (/^zh/i.test(navigator.language || 'zh') ? 'zh' : 'en'); } catch (e) {}
 const isEN = LANG === 'en';
 const EN = {
+"右側顯示接下來能出的招": "Show available moves on the right",
+"按鍵設定": "Keys", "語言": "Language", "按鍵恢復預設": "Reset keys", "請按一個鍵": "Press a key",
+"接鍵盤玩的時候可以改。點一下右邊的格子，再按想用的鍵；按到別人的鍵就會互換，Esc 取消。": "For playing with a keyboard. Click a box, then press the key you want. If it's already taken, the two swap. Esc cancels.",
+"上": "Up", "下": "Down", "左": "Left", "右": "Right", "攻擊": "Hit", "跳躍": "Jump", "閃避": "Dodge", "切換情緒（按住再推方向）": "Switch mask (hold, then push a direction)", "技能": "Skill",
+"換成喜": "To Joy", "換成怒": "To Rage", "換成哀": "To Sorrow", "換成樂": "To Mirth", "放開": "Release", "空中衝刺": "Air Dash",
 "連擊時跳出評語": "Combo commentary",
 "手先離開方向，只按「攻」就好": "Let go of the direction and just press Hit",
 "先往上推住不放，再按「攻」": "Hold up first, then press Hit",
@@ -1027,12 +1032,12 @@ const EN = {
 "他頭上浮著哪張面具，就換成那一張來打": "Match the mask floating overhead",
 "換面派生": "Mask switch",
 "第二拳打中的時候，按住「變」往下推": "When the second punch lands, hold Mask and push down",
-"第二拳打中的時候，按住 U 再按下": "When the second punch lands, hold U and press down",
+"第二拳打中的時候，按住 {M} 再按下": "When the second punch lands, hold {M} and press down",
 "方向決定派生": "Direction changes the switch",
 "最後一下改成往上打，再換成怒，接出來的招就不一樣": "End on an upward hit, then switch to Rage for a different move",
 "複合情緒：苦笑": "Mixed feelings: Bittersweet",
 "按住「變」往左推，水柱打中的那一刻，再往右推": "Hold Mask, push left. The moment the water hits, push right",
-"按住 U 按左，水柱打中的那一刻，再按右": "Hold U, press left. The moment the water hits, press right",
+"按住 {M} 按左，水柱打中的那一刻，再按右": "Hold {M}, press left. The moment the water hits, press right",
 "每一下都等打中了再推，一口氣換完四張面具": "Wait for each hit to land, then push. Go through all four",
 "換樂上天": "Switch to Mirth and fly",
 "換成樂會跟著一起飛起來，到了空中再繼續打": "Mirth carries you up together. Keep hitting in the air",

@@ -18,9 +18,12 @@ The story deals with bullying and domestic abuse. 故事內容涉及霸凌與家
 | Attack 攻擊 | `J` / `Z`, add a direction for a different combo 加方向會打出不同連段 | Hit 攻 |
 | Jump 跳 | `K` / `X` | Jump 跳 |
 | Dodge 閃避 | `L` / `C` | Dodge 閃 |
-| Switch mask 換面 | Hold `U` + direction 按住再推方向 | Hold Mask 按住換面 |
+| Switch mask 換面 | Hold `I` + direction 按住再推方向 | Hold Mask 按住換面 |
 | Skill 技能 | `Space` 空白鍵 | Skill 技 |
 | Test tools 測試按鈕 | `F1` | |
+
+Keys can be changed in the settings. The panel on the right always lists what each input will do next.
+鍵盤按鍵可以在設定裡改。畫面右側會列出現在每個按鍵接下去會出哪一招。
 
 The language follows your browser. Change it from the title screen or the settings.
 語言會跟著瀏覽器，也可以在首頁右上角或設定裡切換。

@@ -217,7 +217,7 @@ function sheet(m) {
   $('trs').innerHTML = XR + '<h3>最後一下是「原地」</h3>' + TRANS.filter(([id]) => ownM(+id[1]) && ownM(+id[2])).map(([id, d]) => { const a = +id[1], b = +id[2]; return `<div style="--c:${EMO[b].c}"><small><b style="color:${EMO[a].c}">${EMO[a].n}</b> → <b style="color:${EMO[b].c}">${EMO[b].n}</b></small><strong>${MV[id].n}</strong><span>${locked(id) ? `技能樹「${SK[LOCK[id]].n}」學會後可用` : d}</span></div>`; }).join('');
 }
 $('demos').innerHTML = DEMOS.map((d, i) => `<button data-demo="${i}"><strong>${d.n}</strong><span>${d.d}</span></button>`).join('');
-const OPTS = [['guide', '顯示簡易招式表（開打後會變淡）'], ['quip', '連擊時跳出評語'], ['log', '顯示招式紀錄'], ['fight', '敵人會反擊（練習模式）'], ['slow', '半速播放'], ['box', '顯示判定框'], ['snd', '聲音（音樂和音效）']];
+const OPTS = [['guide', '右側顯示接下來能出的招'], ['quip', '連擊時跳出評語'], ['log', '顯示招式紀錄'], ['fight', '敵人會反擊（練習模式）'], ['slow', '半速播放'], ['box', '顯示判定框'], ['snd', '聲音（音樂和音效）']];
 $('opts').innerHTML = OPTS.map(([k, n]) => `<label><input type="checkbox" id="o-${k}" ${opt[k] ? 'checked' : ''}>${n}</label>`).join('');
 $('opts').insertAdjacentHTML('beforeend', [['mus', '音樂音量'], ['fx', '打擊與動作音量'], ['amb', '雨聲音量']].map(([k, n]) => `<label class="vol">${n}<input type="range" id="v-${k}" min="0" max="100" value="${Math.round(vol[k] * 100)}"></label>`).join(''));
 $('opts').insertAdjacentHTML('beforeend', `<label class="vol">畫面震動<input type="range" id="v-shk" min="0" max="100" value="${Math.round(power.v * 100)}"></label>`); $('v-shk').oninput = e => { power.v = e.target.value / 100; try { localStorage.setItem('yuye-shk', power.v); } catch (_) {} };
@@ -230,7 +230,6 @@ $('foeT').onclick = () => { audio(); if (demo) stopDemo(); setFight(!opt.fight);
 $('bStory').onclick = () => goStory(ST.max); $('bChap').onclick = $('pChap').onclick = () => { audio(); openChap(); }; $('cClose').onclick = () => { $('chap').hidden = true; }; $('cAll').onclick = () => { ST.all = 1; openChap(); }; $('cList').onclick = e => { const t = e.target.closest('button'); if (t && !t.disabled) goStory(+t.dataset.ch); }; $('pTitle').onclick = toTitle; titleTxt();
 $('stage').addEventListener('pointerdown', e => { if (stBusy() && !paused && !e.target.closest('button')) { audio(); stAdvance(); } }); $('pad').addEventListener('pointerdown', () => { if (stBusy() && !paused) stAdvance(); }); $('dskip').onclick = () => { if (ST.talk) closeTalk(); };
 
-const KEY = { KeyA: 'l', KeyD: 'r', KeyW: 'u', KeyS: 'd', ArrowLeft: 'l', ArrowRight: 'r', ArrowUp: 'u', ArrowDown: 'd', KeyJ: 'J', KeyK: 'K', KeyL: 'L', KeyZ: 'J', KeyX: 'K', KeyC: 'L', Space: 'X', KeyH: 'X', KeyU: 'M', KeyI: 'M', KeyE: 'M', KeyV: 'M', Digit1: '1', Digit2: '2', Digit3: '3', Digit4: '4' };
 const user = k => { if (demo) stopDemo(); audio(); if (stBusy()) { if (/[JKXLM]/.test(k)) stAdvance(); return; } if (p && scene !== 'title' && !paused) press(k); };
 addEventListener('keydown', e => {
   if (e.code === 'F1') { e.preventDefault(); document.body.classList.toggle('dbg'); return; } // 測試功能：平常藏起來，按 F1 開關

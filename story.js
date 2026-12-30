@@ -19,9 +19,9 @@ const LESSON = {
   laugh: { n: '拉過來甩出去', h: '往敵人的反方向推住不放，再按「攻」', d: '往敵人的反方向推住，一直按「攻」', m: 0, face: 1, own: ['jm1'], k: ['←攻', '←攻', '←攻'], need: [['回身肘', 1], ['勾到身邊', 2], ['甩到身後', 3]] },
   charge: { n: '蓄力', d: '不推方向，按住「攻」不要放，等身上亮到第二段再放開', m: 1, k: ['按住攻', '放開'], need: [[/^怒拳・(二|滿)/, 2]] },
   ward: { n: '打破護盾', d: '他頭上浮著哪張面具，就換成那一張來打', m: 0, ward: 1, k: ['變↓', '攻', '攻'], need: [] },
-  turn: { n: '換面派生', d: '第二拳打中的時候，按住「變」往下推', dk: '第二拳打中的時候，按住 U 再按下', m: 0, own: ['ax'], k: ['攻', '攻', '變↓'], need: [['刺拳', 1], ['直拳', 2], ['笑裡藏刀', 3]] },
+  turn: { n: '換面派生', d: '第二拳打中的時候，按住「變」往下推', dk: '第二拳打中的時候，按住 {M} 再按下', m: 0, own: ['ax'], k: ['攻', '攻', '變↓'], need: [['刺拳', 1], ['直拳', 2], ['笑裡藏刀', 3]] },
   turn2: { n: '方向決定派生', d: '最後一下改成往上打，再換成怒，接出來的招就不一樣', m: 0, own: ['ax'], k: ['↑攻', '變↓'], need: [['挑肘', 1], ['火冒三丈', 2]] },
-  chain: { n: '複合情緒：苦笑', d: '按住「變」往左推，水柱打中的那一刻，再往右推', dk: '按住 U 按左，水柱打中的那一刻，再按右', m: 1, own: ['jx', 'sx'], k: ['攻', '變←', '變→'], need: [['重手', 1], ['怒濤垂淚', 2], ['苦笑', 3]] },
+  chain: { n: '複合情緒：苦笑', d: '按住「變」往左推，水柱打中的那一刻，再往右推', dk: '按住 {M} 按左，水柱打中的那一刻，再按右', m: 1, own: ['jx', 'sx'], k: ['攻', '變←', '變→'], need: [['重手', 1], ['怒濤垂淚', 2], ['苦笑', 3]] },
   four4: { n: '五味雜陳', d: '每一下都等打中了再推，一口氣換完四張面具', m: 0, own: ['ax', 'sx', 'lx'], k: ['攻', '變↓', '變←', '變↑'], need: [['刺拳', 1], ['笑裡藏刀', 2], ['委屈', 3], ['五味雜陳', 4]] },
   sky: { n: '換樂上天', d: '換成樂會跟著一起飛起來，到了空中再繼續打', m: 0, own: ['lx'], k: ['攻', '攻', '變↑', '攻', '攻'], need: [['刺拳', 1], ['直拳', 2], ['手舞足蹈', 3], [/反爪|空爪/, 4], [/陀螺|反爪/, 5]] },
 };
@@ -168,10 +168,10 @@ function lesson(id, init, next) {
 function endLesson(next) { for (const e of foes) if (e.tame) { e.tame = 0; e.wh = 0; e.hp = Math.min(e.hp, 40); e.cool = 70; } ST.ls = null; own2ui(); next(); } // 練完那個影子才開始還手，直接接下一波
 $('lskip').onclick = () => { if (ST.ls && !stBusy()) { sfx('ui'); endLesson(() => { ST.i++; ST.sw = null; }); } };
 function lessonHud(por) {
-  const S = ST.ls, L = S.L, touch = document.body.classList.contains('touch'), KN = { 攻: 'J 攻', 跳: 'K 跳', 技: '空白 技', 按住攻: '按住 J' }, y = por ? 44 : 40; hText(S.ok ? '學會了：' + L.n : L.n, W / 2, y, S.ok ? '#ffd76a' : '#e9dfc4', .5);
-  const ks = L.k.map(k => { if (L.face && p.dir < 0) k = k.replace(/[→←]/, c => c === '→' ? '←' : '→'); return touch ? k : KN[k] || k.replace('變', '按住 U ').replace('攻', ' J').replace('↑技', '↑ 空白').replace('按住 U ↓', '按住 U ↓'); }), wd = ks.map(k => pixText(k, 12, '#ffffff', '#0a0e12', false, CUBIC, 400).width + 6), gap = 4, tot = wd.reduce((a, b) => a + b + gap, -gap); let x = Math.round(W / 2 - tot / 2);
+  const S = ST.ls, L = S.L, touch = document.body.classList.contains('touch'), KN = { 攻: keyN('J'), 跳: keyN('K'), 技: keyN('X'), 按住攻: '按住 ' + keyN('J') }, y = por ? 44 : 40; hText(S.ok ? '學會了：' + L.n : L.n, W / 2, y, S.ok ? '#ffd76a' : '#e9dfc4', .5);
+  const ks = L.k.map(k => { if (L.face && p.dir < 0) k = k.replace(/[→←]/, c => c === '→' ? '←' : '→'); return touch ? k : KN[k] || k.replace('變', '按住 ' + keyN('M') + ' ').replace('攻', ' ' + keyN('J')).replace('技', ' ' + keyN('X')); }), wd = ks.map(k => pixText(k, 12, '#ffffff', '#0a0e12', false, CUBIC, 400).width + 6), gap = 4, tot = wd.reduce((a, b) => a + b + gap, -gap); let x = Math.round(W / 2 - tot / 2);
   ks.forEach((k, i) => { const lit = S.ok || i < S.on, now = !lit && i === S.on, w = wd[i], c = lit ? EMO[p.m].c : now && T % 40 < 24 ? '#f2f5f2' : '#6b7a82'; hr(x - 1, y + 17, w + 2, 19, '#0a0e12'); hr(x, y + 18, w, 17, c); hr(x + 1, y + 19, w - 2, 15, lit ? EMO[p.m].d : '#141b1f'); hText(k, x + w / 2, y + 19, lit || now ? '#ffffff' : '#a9b2b3', .5); x += w + gap; });
-  if (!S.ok) { const hint = S.bad && T - S.bad < 200; wrapT(hint ? L.h : !touch && L.dk || L.d, W - 20).forEach((q, i) => hText(q, W / 2, y + 40 + i * 15, hint ? '#ffd76a' : '#ffffff', .5)); }
+  if (!S.ok) { const hint = S.bad && T - S.bad < 200; wrapT(hint ? L.h : !touch && L.dk ? keyT(tr(L.dk)) : L.d, W - 20).forEach((q, i) => hText(q, W / 2, y + 40 + i * 15, hint ? '#ffd76a' : '#ffffff', .5)); }
 }
 /* ───────── 對話 ───────── */
 const portC = {};

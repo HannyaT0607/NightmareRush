@@ -14,14 +14,36 @@ function gauge(x, y, L, hp, lag, mp, E, hit, noMp) {
     else { const w = mp > .01 ? cut(mp) : 0; if (w > 0) hr(x, y + j, w, 1, j === HB + 1 ? E.l : E.c); }
   }
 }
-/* 簡易招式表：十字排開，左右會照敵人的位置換成前或後。開打後淡到很淺，打完再浮回來 */
-const GUIDE = [{ n: '連打', f: '打飛', b: '甩後', u: '升空', d: '踩彈' }, { n: '蓄力', f: '撞飛', b: '扯砸', u: '噴火', d: '震地' }, { n: '射淚', f: '連射', b: '勾回', u: '湧泉', d: '漩渦' }, { n: '抓飛', f: '穿過', b: '捲回', u: '飛高', d: '踩跳' }];
-let gdA = 0, gdL = ['f', 'f'];
+/* 右側的派生表：照現在的狀態，算出每個按鍵接下去會出哪一招 */
+const peek = c => { // 借用真正的選招規則，看完再把狀態放回去
+  const s = [p.cs, p.fin, p.chd, p.ca, p.auN, p.adN, p.afN, p.cd, p.lastE], id = pickMv(c, p.y <= 0); [p.cs, p.fin, p.chd, p.ca, p.auN, p.adN, p.afN, p.cd, p.lastE] = s; return id && MV[id] ? MV[id].n : null;
+};
+const peekMask = m => { // 換成 m 會接出什麼：複合情緒、派生，或只是換面
+  const plain = { n: '換成' + EMO[m].n }; if (!derive()) return plain;
+  if (p.mv && p.mv.tr && p.hit > 0 && p.mv.id !== 'k4' && p.hs <= 15) { const U = combo.used || new Set(), k = 'k' + Math.min(p.m, m) + Math.max(p.m, m); if (p.mv.id[0] === 'k' && new Set([...(p.path || []), m]).size === 4 && !U.has('k4')) return { n: MV.k4.n, k: 1 }; if (!U.has(k)) return { n: MV[k].n, k: 1 }; }
+  const x = 'x' + m + p.cd, t = 't' + p.m + m; if (p.cd && p.cd !== 'n' && !locked(x) && MV[x]) return { n: MV[x].n, d: 1 }; return locked(t) || !MV[t] ? plain : { n: MV[t].n, d: 1 };
+};
+const DSC = ['', 'r', 'l', 'u', 'd'], DAR = { '': '', r: '→', l: '←', u: '↑', d: '↓' }, MSD = { r: 0, d: 1, l: 2, u: 3 }; let gdS = -1, gdRow = null, gdF = null, gdT = 0;
+const pxW = s => pixText(s, 12, '#ffffff', '#0a0e12', false, CUBIC, 400).width, fitN = (s, max) => { s = tr(s); if (pxW(s) <= max) return s; const cut = isEN ? s.split(' ') : [...s]; while (cut.length > 1 && pxW(cut.join(isEN ? ' ' : '') + '…') > max) cut.pop(); return cut.join(isEN ? ' ' : '') + '…'; };
 function guide(por) {
-  const fight = scene === 'battle' && foes.some(e => e.hp > 0 && !e.tame && Math.abs(e.x - p.x) < W * .75), want = !opt.guide || combo.n || ST.ls || demo || held.M ? 0 : fight ? .16 : .95; gdA += clamp(want - gdA, -.03, .025); if (gdA < .03) return;
-  const G = GUIDE[p.m], E = EMO[p.m], X = 60, Y = por ? 118 : 72, k = inDir(), on = held.J || p.mv ? k || 'c' : k, c = q => on === q ? E.l : '#e9dfc4'; if (!p.mv) gdL = foes.some(e => e.hp > 0 && Math.abs(e.x - p.x) < 140) ? [aimDir('l').c, aimDir('r').c] : p.dir > 0 ? ['b', 'f'] : ['f', 'b']; // 沒有敵人時照面向
-  hx.globalAlpha = gdA * .5; for (let j = -27; j <= 27; j++) { const w = 57 - Math.max(0, Math.abs(j) - 9) * 1.5; hr(X - w, Y + j, w * 2, 1, '#0a0e12'); } hx.globalAlpha = gdA; hr(X - 9, Y - 9, 18, 18, '#0a0e12'); hr(X - 8, Y - 8, 16, 16, E.c); hr(X - 7, Y - 7, 14, 14, '#141b1f'); hText('攻', X, Y - 8, E.l, .5);
-  hText('↑' + G.u, X, Y - 25, c('u'), .5); hText('↓' + G.d, X, Y + 10, c('d'), .5); hText(G[gdL[0]] + '←', X - 12, Y - 8, c('l'), 1); hText('→' + G[gdL[1]], X + 12, Y - 8, c('r')); hx.globalAlpha = 1;
+  if (!opt.guide || ST.ls || demo) return; const touch = document.body.classList.contains('touch'), E = EMO[p.m], g = p.y <= 0, two = touch && !por, now = inDir(), hurt = p.st === 'hurt' || p.st === 'down', can = !hurt && canCancel(), sw = !hurt && canSwitch(), KJ = touch ? tr('攻') : keyN('J'), KX = touch ? tr('技') : keyN('X'), KM = touch ? tr('變') : keyN('M');
+  const calm_ = !p.mv && !combo.n && !foes.some(e => e.hp > 0 && !e.tame && Math.abs(e.x - p.x) < W * .75), A = [], B = [], row = (k, n, o = {}) => ({ k, n, ...o });
+  // 攻擊
+  if (p.chg) A.push(row(tr('放開'), '蓄力 ' + chgLv(), { on: 1, hot: 1 }));
+  else if (p.pd > 0 && tgtOf()) A.push(row(KJ, MV[CHN[p.m].c].n, { on: 1, hot: 1 }));
+  else { const L = DSC.map(d => peek(aimDir(d || null).c)), same = L.every(n => n === L[0]); L.forEach((n, i) => { if (n && !(same && i)) A.push(row(DAR[DSC[i]] + KJ, n, { on: can, hot: same ? !!p.fin : (now || '') === DSC[i], slot: i })); }); }
+  while (A.length < 5) A.push(null);
+  // 技能：平常五招都列，打鬥中只列現在這個方向的
+  const sk = d => { const K = KIT[p.m]; let id = K[{ n: 'f', f: 'A', b: 'B', u: 'u', d: 'd' }[aimDir(d || null).c]]; if (locked(id)) id = K.f; return MV[id]; }, S = [], seen = new Set();
+  for (const d of calm_ && !two ? DSC : [now || '']) { const v = sk(d); if (!v || !v.n || seen.has(v.n)) continue; seen.add(v.n); S.push(row(DAR[d] + KX, v.n, { on: can && (p.free || scene === 'train' || p.mp >= (v.mp || 0)) })); }
+  // 換面
+  for (const d of ['r', 'd', 'l', 'u']) { const m = MSD[d]; if (m === p.m || !ownM(m)) continue; const q = peekMask(m); B.push(row(KM + DAR[d], q.n, { on: sw, c: EMO[m], hot: q.k ? T % 8 < 5 : q.d && sw && p.hit > 0 && p.hs <= 15 })); }
+  if (gdS !== serial) { gdS = serial; const hitR = gdRow && p.mv && gdRow.find(q => q && q.n === p.mv.n); gdF = hitR ? hitR.k : null; gdT = 10; } else if (gdT > 0) gdT--; const cols = two ? [A, [...S, ...B]] : [[...A, ...S, ...B]]; gdRow = [...A, ...S, ...B];
+  const H = por ? 13 : 14, mx = isEN ? (por ? 92 : 110) : 74; let R = W - 4; const y0 = por ? 56 : 54, gt = (s, x, y, c, al) => { const t = pixText(s, 12, c, null, false, CUBIC, 400); hx.drawImage(t, Math.round(x - (al ? t.width / 2 : 0)), Math.round(y)); };
+  for (const C of cols.reverse()) { const kw = Math.max(...C.map(q => q ? pxW(q.k) : 0)) + 5, names = C.map(q => q && fitN(q.n, mx)), nw = Math.max(isEN ? 60 : 50, ...names.map(n => n ? pxW(n) : 0)) + 5, X = R - kw - nw; R = X - 6;
+    C.forEach((q, i) => { if (!q) return; const y = y0 + i * H, Z = q.c || E, fl = gdT > 0 && gdF === q.k; hx.globalAlpha = q.on || fl ? .8 : .66; hr(X, y, kw + nw, H - 1, fl ? Z.d : '#0a0e12'); hx.globalAlpha = q.on || fl ? 1 : .72; hr(X, y, kw, H - 1, q.hot || fl ? Z.c : '#2b363c'); gt(q.k, X + kw / 2, y - 2, q.hot || fl ? '#14181b' : Z.l, 1); gt(names[i], X + kw + 3, y - 2, q.hot || fl ? '#ffffff' : q.c ? Z.l : '#e9dfc4'); });
+    if (C.includes(A[0]) && p.mv && p.mv.n && p.mv.id !== 'sw') { hx.globalAlpha = 1; hText(fitN(p.mv.n, kw + nw), X, y0 - 16, E.l); hr(X, y0 - 2, kw + nw, 1, E.c); } }
+  hx.globalAlpha = 1;
 }
 /* 按住「變」才出現：四張面具圍在角色身邊，方向就是按的方向 */
 const RAD = [[0, 47, -4], [1, 0, 44], [2, -47, -4], [3, 0, -46]]; let radT = 0;
