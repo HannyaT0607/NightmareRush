@@ -200,3 +200,4 @@ body:not(.dbg) :is(#cAll,#tAll,#pBoss1,#pBoss2,label:has(#o-log),label:has(#o-sl
 #cred .cr dd{display:grid;grid-template-columns:1fr auto;gap:2px 14px}#cred .cr em,#cred .cr i{font-style:normal;color:var(--bone)}#cred .cr span{grid-column:1}#cred .cr i{grid-area:1/2;color:#a9b2b3}#cred a{color:inherit;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}#cred .cr a{display:inline-block;padding:4px 0}#cred .sm{margin-top:10px;color:#a9b2b3}
 #cred .cr span{grid-column:1/-1}@media(max-width:760px){#cred .cr div{display:block;padding:12px 0}#cred .cr dt{margin-bottom:2px}}
 #cred header+p{margin-top:16px}
+body:not(.touch) #keys{align-self:flex-end;max-width:60vw;text-align:right;line-height:1.9;margin-bottom:0}body:not(.touch) #keys span{white-space:nowrap;display:inline-block}body:not(.touch) #log{bottom:17vh}
