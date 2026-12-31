@@ -89,7 +89,8 @@ const CHAP = [
     ['until', .75], ['say', [['n', '他笑了，嘴角抬到剛剛好的高度。子棋以前常常對著鏡子練這個。'], ['M', '你看，很好用吧。'], ['me', '嗯，我知道。很多時候都是靠你撐過去的。'], ['M', '那你幹嘛還要換？'], ['me', '我沒有要換掉你。只是一直都靠你一個人，太累了。']]], ['rift', 1], ['ck2'],
     ['until', .5], ['say', [['n', '他握著拳頭，握到手在抖。'], ['M', '生氣沒有用啊，爸只會更大聲。'], ['me', '對，那時候是沒有用。'], ['me', '可是你又沒有做錯什麼。你只是，還太小了。']]], ['rift', 2], ['ck2'],
     ['until', .25], ['wet', 0], ['say', [['n', '他的臉濕了。'], ['n', '子棋抬頭看了一下，天花板是乾的。'], ['M', '……哭的話，他們就贏了。'], ['me', '已經沒有人在跟你比了。'], ['me', '他們早就畢業了。']]], ['rift', 3], ['ck2'],
-    ['until', .08], ['do', () => { const e = foes[0], x = e ? e.x : 800; rfEnd(x); foes = []; addNpc('him', 'M', clamp(x, 560, 1100), 196, { dir: p.x > x ? 1 : -1 }); sfx('perfect'); }], ['dark', 0],
+    ['until', .08], ['say', [['n', '最後一張面具，從他臉上掉了下來。'], ['M', '沒有了。……那我現在，要用哪一張？'], ['me', '不用選。'], ['me', '全部一起來，也沒關係。']]], ['rift', 4], ['ck2'],
+    ['until', .06], ['do', () => { const e = foes[0], x = e ? e.x : 800; rfEnd(x); foes = []; addNpc('him', 'M', clamp(x, 560, 1100), 196, { dir: p.x > x ? 1 : -1 }); sfx('perfect'); }], ['dark', 0],
     ['say', [['M', '阿嬤的風車，後來被丟掉了。'], ['me', '沒有，我有收起來。'], ['me', '就在床底下，我剛剛才看到。'], ['n', '他愣了一下，笑了出來。聲音很小，還有點破音。'], ['M', '你不會討厭我嗎？'], ['me', '不會啊。那幾年都是你在撐。'], ['M', '那我現在要去哪裡？'], ['me', '哪裡都不用去。你先坐下來，休息一下。']]],
     ['mus', 'after'], ['bye', 'him'], ['go', 700, '回到椅子那邊'], ['look', 2], ['npc', 'him', 'M', 662, 145, { fade: 1, pose: 'n_sit', dir: 1 }], ['npc', 'dr', 'wen', 772, 188, { fade: 1 }], ['do', () => { ST.gold = .001; sfx('learn'); }], ['wait', 70],
     ['say', [['n', '他在沙發上坐下來，整個人往後一靠。'], ['n', '子棋這才想到，自己來了十二次，每次都只坐椅子的前面一點點。'], ['n', '牆上那四張面具，裂開的地方多了一條金色的線。'], ['me', '那裡本來就裂掉了嗎？'], ['dr', '一直都有啊，你今天才看到。'], ['dr', '那現在呢，大概幾分？'], ['me', '七分。'], ['me', '滿不舒服的。可是我大概知道是哪裡不舒服。'], ['dr', '那你知道自己現在是什麼表情嗎？'], ['me', '應該……很醜吧。'], ['dr', '鼻子紅紅的。'], ['dr', '下禮拜一樣這個時間？'], ['me', '好。'], ['me', '……可以早一個小時嗎？我那天下午想請假，要去一個地方。'], ['dr', '可以啊。'], ['n', '這是他第一次，自己開口說要改時間。']]],
@@ -127,6 +128,7 @@ const stFace = x => { p.dir = x >= p.x ? 1 : -1; };
 function stSpawn(ty, ek) { // 從畫面外進場
   const side = p.x > WORLD - 340 || (p.x > 340 && p.dir < 0) ? -1 : 1, x = clamp(side > 0 ? cam + W + 26 : cam - 26, 24, WORLD - 24); if (ek) addElite(ek, x, 214); else addFoe(x, 212, ty); const e = foes[foes.length - 1]; e.ek = ek; if (!ek) { if (ty === 'H') { e.nm = '房東 陳先生'; e.nagL = 0; } if (ty === 'W') { e.nm = '房東太太'; e.x -= 34 * side; e.z = 226; e.nagL = ['你爸媽咧', '押金不退', '規矩就是這樣', '有沒有在聽']; } if (ty === 'T') e.nm = '導師 黃錦溪'; if (ty === 'A') e.nm = '父親'; if (ty === 'M') e.need = 0; } e.cool = 100; return e; }
 function calm() { // 打到一半要講話：兩邊都收手
+  RF.cl = [];
   p.mv = null; p.chg = false; if (p.st !== 'free') p.st = 'free'; p.vx = 0; p.run = 0; p.y = Math.min(p.y, 40); shots = shots.filter(s => 0); bots = []; marks = []; queue = []; slowT = 0; p.inv = Math.max(p.inv, 40); for (const e of foes) { if (e.st === 'dead') continue; e.st = 'idle'; e.t = 0; e.y = 0; e.vx = e.vy = 0; e.cool = 80; e.stop = 0; e.mis = null; e.pull = null; e.at = ''; e.cur[12] = 0; }
 }
 function stTick() {
@@ -140,8 +142,8 @@ function stTick() {
     case 'do': s[1](); return next();
     case 'wet': ST.wet = s[1]; setAmb(); return next();
     case 'need': if (s[1]) p.hp = Math.min(100, p.hp + 30); foes.forEach(e => { if (e.ty === 'M') { e.need = s[1]; e.cool = 50; } }); return next();
-    case 'rift': { const e = foes.find(q => q.ty === 'M'); if (init) { ST.wait = 0; calm(); rfGo(s[1], e ? e.x : p.x); if (e) e.need = s[1]; if (s[1]) p.hp = Math.min(100, p.hp + 30); } // 場地碎掉，換一種情緒
-      ST.wait++; p.inv = Math.max(p.inv, 20); if (e) { e.cool = 60; e.inv = 6; e.big = s[1] ? 70 : 240; e.rise = 1; e.y = Math.sin(Math.min(1, ST.wait / RT.end) * Math.PI) * 30; e.vy = 0; } if (ST.wait >= RT.end) { if (e) { e.y = 0; e.rise = 0; } next(); } return; }
+    case 'rift': { const e = foes.find(q => q.ty === 'M'); if (init) { ST.wait = 0; calm(); rfGo(s[1], e ? e.x : p.x); if (e) { e.need = s[1] > 3 ? -1 : s[1]; if (s[1] > 3) { e.max = HP2; e.ph3 = 0; } } if (s[1]) p.hp = Math.min(100, p.hp + (s[1] > 3 ? 50 : 30)); } // 場地碎掉，換一種情緒
+      ST.wait++; p.inv = Math.max(p.inv, 20); if (e) { e.cool = 60; e.inv = 6; e.big = s[1] ? 70 : 240; e.rise = 1; e.y = Math.sin(Math.min(1, ST.wait / RT.end) * Math.PI) * 30; e.vy = 0; if (s[1] > 3) e.hp = e.lag = Math.max(1, HP2 * clamp((ST.wait - RT.crack) / 70, 0, 1)); } if (ST.wait >= RT.end) { if (e) { e.y = 0; e.rise = 0; } next(); } return; }
     case 'look': p.bare = s[1]; own2ui(); return next();
     case 'wear': p.bare = false; own2ui(); changeMask(0, false); p.pm = 1; return next();
     case 'scene': useStage(s[1]); foes = []; npcs = []; fx = []; setupProps(); p.x = s[2]; p.dir = 1; p.run = 0; cam = 0; ST.card = { k: 'chap', a: s[3], b: s[4], t: 0 }; return next();
