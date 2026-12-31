@@ -1,21 +1,21 @@
 // rift.js：最後一戰的場地崩毀。診所裂開、碎掉，露出後面燒著情緒顏色的火的地方
 /* RF.m：現在的世界，-1 是原本的診所，0 是裂開的診所（喜），1 街道（怒）、2 學校（哀）、3 家（樂）的殘骸倒掛在天上
    t：轉場計時，-1 表示沒有在轉場。back：打完以後把碎片拼回去 */
-const RF = { m: -1, n: -1, t: -1, back: 0, fl: 0, sh: null, ox: 0, pil: [], em: [] }, RT = { crack: 46, end: 138, back: 96 };
+const RF = { m: -1, n: -1, t: -1, back: 0, fl: 0, sh: null, ox: 0, o0: 800, pil: [], em: [] }, RT = { crack: 46, end: 138, back: 96 };
 const RSRC = [4, 0, 1, 3], RW = {}, RSKY = [['#1d1a18', '#4b4030'], ['#160f12', '#54302b'], ['#12111b', '#3d3856'], ['#0e1718', '#2c4c49']];
 const rfTone = m => m === 1 ? FIRE : EP[m];
 function rfSet(m) { Object.assign(RF, { m, n: m, t: -1, back: 0, fl: m < 0 ? 0 : 1, sh: null, pil: [], em: [] }); }
 function rfPrep() { const s = stage; for (const i of [0, 1, 3]) if (!LAY[i]) useStage(i); if (stage !== s) useStage(s); for (const m of [1, 2, 3]) rfWorld(m); }
-function rfGo(m, x) { RF.n = m; RF.t = 0; RF.back = 0; RF.sh = null; RF.ox = x; sfx('creak'); sfx('glass', 0, x); kick(4, .1, EMO[m].c); }
+function rfGo(m, x) { RF.n = m; RF.t = 0; RF.back = 0; RF.sh = null; RF.ox = x; if (!m) RF.o0 = x; sfx('creak'); sfx('glass', 0, x); kick(4, .1, EMO[m].c); }
 function rfEnd(x) { if (RF.m < 0) return; RF.n = -1; RF.t = 0; RF.back = 1; RF.sh = null; RF.ox = x; RF.pil = []; sfx('perfect'); }
 function rfTick() {
-  if (RF.m < 0 && RF.t < 0) return; const goal = RF.back ? 0 : RF.t >= 0 ? (RF.t < RT.crack ? (RF.m < 0 ? 0 : .5) : RF.t < RT.crack + 34 ? 2.3 : 1.2) : 1; RF.fl += (goal - RF.fl) * (goal > 2 ? .16 : .05);
+  if (RF.m < 0 && RF.t < 0) return; const goal = RF.back ? 0 : RF.t >= 0 ? (RF.t < RT.crack ? (RF.m < 0 ? 0 : .5) : RF.t < RT.crack + 34 ? (RF.n ? 2.3 : 1.5) : 1.2) : 1; RF.fl += (goal - RF.fl) * (goal > 2 ? .16 : .05);
   if (RF.t >= 0) { const t = ++RF.t, x = RF.ox;
     if (RF.back) { if (t === 60) sfx('learn'); if (t >= RT.back) { rfSet(-1); return; } }
     else { if (t === 16 || t === 31) { sfx('glass', 0, x); sfx('creak'); kick(3 + t / 10, .06, EMO[RF.n].c); }
       if (t === RT.crack) { sfx('explode', 0, x); sfx('quake', 0, x); sfx('glass'); sfx('charge', 3); quake(true); kick(12, .42, EMO[RF.n].c); RF.m = RF.n; for (let i = 0; i < 4; i++) ring(x, 0, 212, i % 2 ? '#ffffff' : EMO[RF.n].c, 80 + i * 60, 22 + i * 7); }
       if (t === RT.crack + 14) sfx('crash'); if (t === RT.crack + 30) sfx('aura', RF.n); if (t >= RT.end) { RF.t = -1; RF.sh = null; } } }
-  if (T % 3 === 0 && RF.m >= 0 && RF.fl > .2 && RF.em.length < 46) RF.em.push({ x: cam + rnd(W), y: rnd(150, 276), v: rnd(.4, 1.3), s: rnd(TAU), t: 0, l: rnd(60, 130) });
+  if (T % 3 === 0 && RF.m >= 0 && RF.fl > .2 && RF.em.length < (RF.m ? 46 : 16)) RF.em.push({ x: cam + rnd(W), y: rnd(150, 276), v: rnd(.4, 1.3), s: rnd(TAU), t: 0, l: rnd(60, 130) });
   for (const q of RF.em) { q.t++; q.y -= q.v; q.x += Math.sin(q.t * .06 + q.s) * .5; } RF.em = RF.em.filter(q => q.t < q.l); for (const q of RF.pil) q.t++; RF.pil = RF.pil.filter(q => q.t < 34);
 }
 /* 一個世界的零件，只做一次：倒掛的建築塊、斷牆、裂開的地板 */
@@ -50,8 +50,11 @@ function rfOther(m) { // 異世界的背景
   cx.drawImage(Q.fl, -cam, HORIZON); cx.globalCompositeOperation = 'lighter'; cx.globalAlpha = .55 + Math.sin(tt * .05) * .2 + Math.max(0, RF.fl - 1) * .25; cx.drawImage(Q.gl, -cam, HORIZON); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
   for (let i = 0; i < 12; i++) { cx.globalAlpha = .16 * (1 - i / 12) * Math.min(1.5, RF.fl); cx.fillStyle = E.c; cx.fillRect(0, HORIZON + i * 3, W, 3); } cx.globalAlpha = 1; rfFire(-8, W + 8, HORIZON + 5, 20 * RF.fl, m, 1, 1.9, 77);
 }
+const CKW = 1000, CKS = {};
+/* 裂痕畫在地圖上，不跟著鏡頭走；長好以後就不再重畫 */
+function rfCrack(k, m, ox) { const q = CKS[m ? 1 : 0] || (CKS[m ? 1 : 0] = { c: mkC(CKW, VH), id: '' }), id = k.toFixed(3) + m; if (id !== q.id) { q.id = id; const g = q.c.getContext('2d'); g.clearRect(0, 0, CKW, VH); PC = g; rfCrackLines(k, m, 57 + m * 7); PC = cx; } cx.drawImage(q.c, Math.round(ox) - CKW / 2 - cam, 0); }
 function rfCrackLines(k, m, seed) { // 從他站的地方往外裂開：直線、急轉、分岔
-  const r = seeded(seed), X0 = clamp(RF.ox - cam, 40, W - 40), Y0 = 118, R = Math.hypot(W, VH) * .62, line = (x, y, a, d, L, w, dep) => { while (d < L) { const s = 12 + r() * 26, b = a + (r() - .5) * 1.1, nx = x + Math.cos(b) * s, ny = y + Math.sin(b) * s * .8, fk = r(), fa = a + (r() < .5 ? -1 : 1) * (.5 + r() * .7), fl = r();
+  const r = seeded(seed), X0 = CKW / 2, Y0 = 118, R = 430, line = (x, y, a, d, L, w, dep) => { while (d < L) { const s = 12 + r() * 26, b = a + (r() - .5) * 1.1, nx = x + Math.cos(b) * s, ny = y + Math.sin(b) * s * .8, fk = r(), fa = a + (r() < .5 ? -1 : 1) * (.5 + r() * .7), fl = r();
       if (d / R < k) { const n = Math.ceil(s), end = Math.min(1, (k * R - d) / s); for (let q = 0; q < n * end; q++) { const u = q / n, px = lerp(x, nx, u), py = lerp(y, ny, u); pr(px - w, py - (w > 1 ? 1 : 0), w * 2 + 1, w > 1 ? 3 : 2, '#0a090c'); } for (let q = 0; q < n * end; q++) { const u = q / n; pr(lerp(x, nx, u), lerp(y, ny, u), w > 1 ? 2 : 1, 1, d / R > k - .14 && k < 1 ? '#ffffff' : EMO[m].l); } }
       if (dep && fk < .42) line(nx, ny, fa, d + s, Math.min(L, d + s + 30 + fl * 90), 1, dep - 1); x = nx; y = ny; d += s; } };
   for (let i = 0; i < 11; i++) line(X0, Y0, i / 11 * TAU + (r() - .5) * .35, 0, R * (.55 + r() * .45), 2, 1); }
@@ -66,17 +69,17 @@ function rfDrawShards(t, back) { for (const s of RF.sh) { const u = back ? Math.
 function rfBG(clinic) {
   if (RF.m < 0 && RF.t < 0) return clinic(); const t = RF.t;
   if (RF.back && !RF.sh) { clinic(); rfShards(1); }
-  if (RF.m > 0) rfOther(RF.m); else { clinic(); if (RF.m === 0) { rfCrackLines(1, 0, 41); rfFire(-8, W + 8, HORIZON + 4, 34 * RF.fl, 0, 1, 1.6, 21); } }
+  if (RF.m > 0) rfOther(RF.m); else { clinic(); if (RF.m === 0) { rfCrack(1, 0, RF.o0); rfFire(-8, W + 8, HORIZON + 3, 15 * RF.fl, 0, 1, 1.4, 21); } }
   if (t < 0) return; if (RF.back) return rfDrawShards(t, 1);
-  if (t < RT.crack) rfCrackLines(eo(t / RT.crack, 2), RF.n, 57 + RF.n * 7); else if (RF.sh && RF.n > 0) rfDrawShards(t - RT.crack, 0);
+  if (t < RT.crack) rfCrack(eo(t / RT.crack, 2), RF.n, RF.ox); else if (RF.sh && RF.n > 0) rfDrawShards(t - RT.crack, 0);
   if (t >= RT.crack - 2 && t < RT.crack && !RF.sh && RF.n > 0) rfShards(0);
 }
 function rfFront() { // 角色前面：火柱、低火、飄上來的火星
   if (RF.m < 0) return; const m = RF.m, P = EMO[m]; for (const q of RF.pil) { const X = SX(q.x), k = q.t / 34, r = q.r; rfFire(X - r - 6, X + r + 6, q.z + 6, 132 * eo(k * 3) * (k > .55 ? 1 - (k - .55) / .45 * .9 : 1), q.m, 1, 5, q.x | 0, x => { const v = Math.abs(x - X) / (r + 4); return v > 1 ? 0 : 1 - v * v * .8; }); }
-  rfFire(-8, W + 8, VH, 15 * Math.min(2, RF.fl), m, 1.3, 1.8, 140); for (const q of RF.em) { cx.globalAlpha = Math.min(1, (q.l - q.t) / 24); pr(SX(q.x), q.y, q.t % 14 < 7 ? 2 : 1, 2, q.t < q.l * .4 ? P.l : P.c); } cx.globalAlpha = 1;
+  rfFire(-8, W + 8, VH, (m ? 15 : 7) * Math.min(2, RF.fl), m, 1.3, 1.8, 140); for (const q of RF.em) { cx.globalAlpha = Math.min(1, (q.l - q.t) / 24); pr(SX(q.x), q.y, q.t % 14 < 7 ? 2 : 1, 2, q.t < q.l * .4 ? P.l : P.c); } cx.globalAlpha = 1;
 }
 function rfAura(e) { // 他身上的火
-  if (e.ty !== 'M' || RF.m < 0 && RF.t < 0 || e.hp <= 0 || e.st === 'dead') return; const m = RF.n < 0 ? RF.m : RF.n, X = SX(e.x), big = RF.t >= 0 && !RF.back ? 1.5 : e.st === 'atk' ? 1.2 : 1; if (m < 0 || X < -60 || X > W + 60) return; rfFire(X - 27, X + 27, Math.round(e.z - e.y * YS + 4), 96 * big * Math.min(1, .4 + RF.fl), m, 1, 3, 5 + m * 31, x => { const v = Math.abs(x - X) / 27; return v > 1 ? 0 : 1 - v * v; });
+  if (e.ty !== 'M' || RF.m < 0 && RF.t < 0 || e.hp <= 0 || e.st === 'dead') return; const m = RF.n < 0 ? RF.m : RF.n, X = SX(e.x), big = RF.t >= 0 && !RF.back ? 1.5 : (e.st === 'atk' ? 1.2 : 1) * (m ? 1 : .72); if (m < 0 || X < -60 || X > W + 60) return; rfFire(X - 27, X + 27, Math.round(e.z - e.y * YS + 4), 96 * big * Math.min(1, .4 + RF.fl), m, 1, 3, 5 + m * 31, x => { const v = Math.abs(x - X) / 27; return v > 1 ? 0 : 1 - v * v; });
 }
 /* 招式：地上先亮圈，再衝出火柱。四種情緒擺法不同 */
 WIND.pyre = 44; FA.pyre = (e, t, w, c) => {
