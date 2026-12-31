@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 const cv = $('game'), cx = cv.getContext('2d');
 let W = 480, T = 0, cam = 300, camV = 0, shake = 0, slowT = 0, slowF = 1, flashA = 0, flashC = '#fff';
-const opt = { log: false, slow: false, box: false, fight: false, snd: true, guide: true, quip: true }; try { opt.quip = localStorage.getItem('nr-quip') !== '0'; } catch (e) {} try { opt.guide = localStorage.getItem('pe-guide') !== '0'; } catch (e) {}
+const opt = { log: false, slow: false, box: false, fight: false, snd: true, guide: true, quip: true }; try { opt.full = localStorage.getItem('nr-full') === '1'; } catch (e) {} try { opt.quip = localStorage.getItem('nr-quip') !== '0'; } catch (e) {} try { opt.guide = localStorage.getItem('pe-guide') !== '0'; } catch (e) {}
 let scene = 'title', paused = false, wave = 0, waveT = 0;
 
 /* ───────── 輸入：方向＋攻J 閃L 技X 面具1-4 ───────── */

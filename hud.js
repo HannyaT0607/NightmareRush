@@ -25,8 +25,9 @@ const peekMask = m => { // 換成 m 會接出什麼：複合情緒、派生，�
 };
 const DSC = ['', 'r', 'l', 'u', 'd'], DAR = { '': '', r: '→', l: '←', u: '↑', d: '↓' }, MSD = { r: 0, d: 1, l: 2, u: 3 }; let gdS = -1, gdRow = null, gdF = null, gdT = 0;
 const pxW = s => pixText(s, 12, '#ffffff', '#0a0e12', false, CUBIC, 400).width, fitN = (s, max) => { s = tr(s); if (pxW(s) <= max) return s; const cut = isEN ? s.split(' ') : [...s]; while (cut.length > 1 && pxW(cut.join(isEN ? ' ' : '') + '…') > max) cut.pop(); return cut.join(isEN ? ' ' : '') + '…'; };
+const gdK = new Map(); // 手機精簡版：剛消失的那幾行多留一下，才不會閃
 function guide(por) {
-  if (!opt.guide || ST.ls || demo) return; const touch = document.body.classList.contains('touch'), E = EMO[p.m], g = p.y <= 0, two = touch && !por, now = inDir(), hurt = p.st === 'hurt' || p.st === 'down', can = !hurt && canCancel(), sw = !hurt && canSwitch(), KJ = touch ? tr('攻') : keyN('J'), KM = touch ? tr('變') : keyN('M');
+  if (!opt.guide || ST.ls || demo) return; const touch = document.body.classList.contains('touch'), E = EMO[p.m], g = p.y <= 0, mini = touch && por && !opt.full, two = touch && !por, now = inDir(), hurt = p.st === 'hurt' || p.st === 'down', can = !hurt && canCancel(), sw = !hurt && canSwitch(), KJ = touch ? tr('攻') : keyN('J'), KM = touch ? tr('變') : keyN('M');
   const calm_ = !p.mv && !combo.n && !foes.some(e => e.hp > 0 && !e.tame && Math.abs(e.x - p.x) < W * .75), A = [], B = [], row = (k, n, o = {}) => ({ k, n, ...o });
   // 攻擊
   if (p.chg) A.push(row(tr('放開'), '蓄力 ' + chgLv(), { on: 1, hot: 1 }));
@@ -35,14 +36,16 @@ function guide(por) {
   while (A.length < 5) A.push(null);
   // 技：原地那一招一定列出來；平常列出五個方向，打鬥中多列現在推的方向
   const S = [], seen = new Set(), hy = touch ? tr('技') : keyN('X');
-  if (!p.chg) for (const d of calm_ && !two ? DSC : now ? ['', now] : ['']) { const q = techOf(aimDir(d || null).c), ok = canPay(q.cost * BAR); if (seen.has(q.id)) continue; seen.add(q.id); S.push(row(DAR[d] + hy, q.n, { on: can && ok, cost: q.cost, ok, hot: ok && (q.t === 4 ? T % 10 < 7 : q.t === 3), c2: q.t === 4 && q.cost < 3 ? MV[q.id].mm : null })); }
+  if (!p.chg) for (const d of calm_ && !two ? DSC : now ? ['', now] : ['']) { const q = techOf(aimDir(d || null).c), ok = canPay(q.cost * BAR); if (seen.has(q.id)) continue; seen.add(q.id); S.push(row(DAR[d] + hy, q.n, { on: can && ok, rl: ok && q.t >= 3, cost: q.cost, ok, hot: ok && (q.t === 4 ? T % 10 < 7 : q.t === 3), c2: q.t === 4 && q.cost < 3 ? MV[q.id].mm : null })); }
   // 換面
-  for (const d of ['r', 'd', 'l', 'u']) { const m = MSD[d]; if (m === p.m || !ownM(m)) continue; const q = peekMask(m); B.push(row(KM + DAR[d], q.n, { on: sw, c: EMO[m], hot: q.k ? T % 8 < 5 : q.d && sw && p.hit > 0 && p.hs <= 15 })); }
-  if (gdS !== serial) { gdS = serial; const hitR = gdRow && p.mv && gdRow.find(q => q && q.n === p.mv.n); gdF = hitR ? hitR.k : null; gdT = 10; } else if (gdT > 0) gdT--; const cols = two ? [A, [...S, ...B]] : [[...A, ...S, ...B]]; gdRow = [...A, ...S, ...B];
+  for (const d of ['r', 'd', 'l', 'u']) { const m = MSD[d]; if (m === p.m || !ownM(m)) continue; const q = peekMask(m); B.push(row(KM + DAR[d], q.n, { on: sw, rl: q.k, c: EMO[m], hot: q.k ? T % 8 < 5 : q.d && sw && p.hit > 0 && p.hs <= 15 })); }
+  if (gdS !== serial) { gdS = serial; const hitR = gdRow && p.mv && gdRow.find(q => q && q.n === p.mv.n); gdF = hitR ? hitR.k : null; gdT = 10; } else if (gdT > 0) gdT--; gdRow = [...A, ...S, ...B]; let cols = two ? [A, [...S, ...B]] : [[...A, ...S, ...B]];
+  if (mini) { // 手機直式只在接得到接力、收尾技、複合情緒的時候，才列出那一兩行
+    for (const q of [...S, ...B]) if (q.rl) gdK.set(q.k, { q, t: T }); for (const [k, v] of gdK) if (T - v.t > 18 || T < v.t || v.q.c === E) gdK.delete(k); const L = [...S, ...B].map(q => gdK.has(q.k) ? gdK.get(q.k).q : null).filter(Boolean).slice(0, 4); if (!L.length) return; cols = [L]; }
   const H = por ? 13 : 14, mx = isEN ? (por ? 92 : 110) : 74; let R = W - 4; const y0 = por ? 56 : 54, gt = (s, x, y, c, al) => { const t = pixText(s, 12, c, null, false, CUBIC, 400); hx.drawImage(t, Math.round(x - (al ? t.width / 2 : 0)), Math.round(y)); };
   for (const C of cols.reverse()) { const kw = Math.max(...C.map(q => q ? pxW(q.k) : 0)) + 5, names = C.map(q => q && fitN(q.n, mx)), nw = Math.max(isEN ? 60 : 50, ...names.map((n, i) => n ? pxW(n) + (C[i].cost ? C[i].cost * 4 + 5 : 0) : 0)) + 5, X = R - kw - nw; R = X - 6;
     C.forEach((q, i) => { if (!q) return; const y = y0 + i * H, Z = q.c || E, fl = gdT > 0 && gdF === q.k; hx.globalAlpha = q.on || fl ? .8 : .66; hr(X, y, kw + nw, H - 1, fl ? Z.d : '#0a0e12'); hx.globalAlpha = q.on || fl ? 1 : .72; hr(X, y, kw, H - 1, q.hot || fl ? Z.c : '#2b363c'); gt(q.k, X + kw / 2, y - 2, q.hot || fl ? '#14181b' : Z.l, 1); gt(names[i], X + kw + 3, y - 2, q.hot || fl ? '#ffffff' : q.c ? Z.l : '#e9dfc4'); if (q.c2 && q.hot) { hr(X, y + H - 3, kw / 2, 2, EMO[q.c2[0]].l); hr(X + kw / 2, y + H - 3, kw / 2, 2, EMO[q.c2[1]].l); } if (q.cost) for (let c = 0; c < q.cost; c++) hr(X + kw + nw - 5 - c * 4, y + 3, 3, 6, q.ok ? E.l : '#7a3a30'); });
-    if (C.includes(A[0]) && p.mv && p.mv.n && p.mv.id !== 'sw') { hx.globalAlpha = 1; hText(fitN(p.mv.n, kw + nw), X, y0 - 16, E.l); hr(X, y0 - 2, kw + nw, 1, E.c); } }
+    if (!mini && C.includes(A[0]) && p.mv && p.mv.n && p.mv.id !== 'sw') { hx.globalAlpha = 1; hText(fitN(p.mv.n, kw + nw), X, y0 - 16, E.l); hr(X, y0 - 2, kw + nw, 1, E.c); } }
   hx.globalAlpha = 1;
 }
 /* 按住「變」才出現：四張面具圍在角色身邊，方向就是按的方向 */

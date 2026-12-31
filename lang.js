@@ -3,6 +3,7 @@
 let LANG = 'zh'; try { LANG = localStorage.getItem('nr-lang') || (/^zh/i.test(navigator.language || 'zh') ? 'zh' : 'en'); } catch (e) {}
 const isEN = LANG === 'en';
 const EN = {
+"手機直式也顯示完整招式": "Show the full list in portrait too",
 "打中": "Hits",
 "長連段": "Long combos",
 "收尾技": "Finishers",
