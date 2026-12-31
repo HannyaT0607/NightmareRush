@@ -10,6 +10,9 @@ A pixel-art beat 'em up set on a rainy street in Taiwan. An office worker who ha
 
 The story deals with bullying and domestic abuse. 故事內容涉及霸凌與家庭暴力。
 
+Finish the story to unlock Endless Mode: a boss every five waves, and a choice of boosts along the way.
+破關後會開放無限模式：每五波一個頭目，途中可以挑選加成。
+
 ## Controls 操作
 
 | | Keyboard 鍵盤 | Touch 觸控 |

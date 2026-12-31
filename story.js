@@ -99,7 +99,9 @@ const CHAP = [
     ['bye', 'xie'], ['go', 916, '去茶水間'],
     ['say', [['xuan', '早。'], ['me', '芷瑄，妳媽媽還好嗎？'], ['xuan', '……怎麼突然問這個？'], ['me', '那天我就想問了，結果只回妳一句早點休息。'], ['xuan', '禮拜五開刀。醫生說還好有早點發現。'], ['xuan', '他叫我不用太擔心，可是我還是很怕。'], ['me', '嗯。我那天聽到也很怕。'], ['me', '可是我不知道要講什麼，就什麼都沒講。對不起。'], ['n', '芷瑄抬起頭看他，看了好一陣子。'], ['xuan', '林予安，你的臉……'], ['me', '很奇怪嗎？'], ['xuan', '沒有啦，就是沒看過。']]],
     ['say', [['me', '禮拜五我請假了，我去陪妳等。'], ['me', '我也幫不上什麼忙，就是坐在旁邊而已。'], ['xuan', '……好。'], ['me', '還有一件事。高二的時候，有人在我桌子旁邊掛了一把紫色的傘。'], ['xuan', '你每天都淋雨回家，我看了很煩。'], ['me', '吊牌上寫不用還。'], ['xuan', '沒寫的話，你一定整個學期都在想怎麼還。'], ['me', '那桌上那本課本咧？'], ['xuan', '那些字醜死了，我不想看。'], ['n', '十三年了。他一直以為，那時候沒有人看到。'], ['me', '謝謝妳。'], ['xuan', '也太慢了吧。'], ['n', '她在笑，眼睛紅紅的。予安也是。']]],
-    ['go', 1532, '下班'], ['black', [['n', '那天下班的時候，沒有下雨。'], ['n', '他還是把傘帶在身上。'], ['n', '電梯裡有按鈕。他按了一樓。']]], ['end'] ] },
+    ['go', 1532, '下班'], ['black', [['n', '那天下班的時候，沒有下雨。'], ['n', '他還是把傘帶在身上。'], ['n', '電梯裡有按鈕。他按了一樓。']]],
+    ['scene', 4, 742, '一樓到了', '診所'], ['npc', 'him', 'M', 662, 145, { pose: 'n_sit', dir: 1 }], ['npc', 'dr', 'wen', 806, 188, { pose: 'n_std' }],
+    ['say', [['me', '……溫醫師？我今天沒有掛號耶。'], ['dr', '想不到吧，是看醫生遊戲。'], ['me', '……'], ['me', '所以我一路打過來，都是在看診？'], ['dr', '對啊，剛好五十分鐘。'], ['M', '我也是剛剛才知道。'], ['dr', '健保卡記得拿。'], ['me', '……好。'], ['n', '牆上那四張面具，看起來都在憋笑。']]], ['end'] ] },
 ];
 WHO.l = ['親戚', 'l']; WHO.dr = ['溫醫師', 'wen']; WHO.M = ['他', 'M'];
 const stDry = () => ST.on && !!(ST.mute || CHAP[ST.ch].quiet && !ST.wet || CHAP[ST.ch].dry && !ST.rn);
@@ -110,6 +112,7 @@ const ST = { on: false, ch: 0, i: 0, own: [1, 1, 1, 1], talk: null, card: null, 
 try { ST.max = Math.min(CHAP.length - 1, +localStorage.getItem('pe-story') || 0); } catch (e) {}
 const ownM = m => !ST.on || !!ST.own[m], stBusy = () => !!(ST.talk || ST.card);
 function goStory(ch, ck) {
+  INF = null; $('boon').hidden = true;
   audio(); lcT = 0; demo = null; onDemo(); releaseAll(); $('title').hidden = true; $('end').hidden = true; panel(false); $('chap').hidden = true; $('dlg').hidden = true; ST.mute = 0; document.body.classList.add('play'); document.body.classList.remove('train', 'talk', 'blk');
   gR = ck ? ck.gr || 0 : 0; if (!ck) gGot = 0;
   { const f = ck ? SC.fall + 1 : 0, h = SC.hurt; SC = ck && ck.sc ? cpSc(ck.sc) : newSc(); SC.fall = f; if (f) SC.hurt = Math.max(h, 4); }
@@ -215,10 +218,10 @@ function stHud() {
 /* 章節結束／倒下 */
 function stEnd(win) {
   sfx(win ? 'win' : 'lose'); const C = CHAP[ST.ch], last = ST.ch >= CHAP.length - 1; if (win) { scene = 'win'; gainSh(8); if (last) { GOLD = 1; try { localStorage.setItem('pe-gold', 1); } catch (e) {} useMasks(mset); } if (!last) ST.max = Math.max(ST.max, ST.ch + 1); try { localStorage.setItem('pe-story', ST.max); } catch (e) {} }
-  setTimeout(() => { if (!ST.on) return; ST.mute = 0; setAmb(); brush($('endT'), win ? (last ? '謝謝你陪他走到這裡' : C.n + '　' + C.t) : '面具碎了', 26, innerWidth < 480 || innerHeight < 480 ? 1.34 : 2); $('endD').textContent = win ? (last ? '故事到這裡結束。四張面具都還在，想他的時候，隨時可以回來。' : '你陪他走過去了') : '沒關係，從剛剛那裡再走一次就好'; $('again').textContent = win ? (last ? '回到標題' : '下一章') : '再走一次'; $('endS').innerHTML = win ? [['最高連擊', stat.best], ['碎片', '+' + gGot]].map(([a, b]) => `<div><b>${b}</b>${a}</div>`).join('') : ''; $('endM').innerHTML = ''; scEnd(win); treeTxt(); $('end').hidden = false; }, win ? 700 : 1300);
+  setTimeout(() => { if (!ST.on) return; ST.mute = 0; setAmb(); brush($('endT'), win ? (last ? '謝謝你陪他走到這裡' : C.n + '　' + C.t) : '面具碎了', 26, innerWidth < 480 || innerHeight < 480 ? 1.34 : 2); $('endD').textContent = win ? (last ? '故事到這裡結束。四張面具都還在，首頁多了一個無限模式，想他的時候可以回來。' : '你陪他走過去了') : '沒關係，從剛剛那裡再走一次就好'; $('again').textContent = win ? (last ? '回到標題' : '下一章') : '再走一次'; $('endS').innerHTML = win ? [['最高連擊', stat.best], ['碎片', '+' + gGot]].map(([a, b]) => `<div><b>${b}</b>${a}</div>`).join('') : ''; $('endM').innerHTML = ''; scEnd(win); treeTxt(); $('end').hidden = false; }, win ? 700 : 1300);
 }
 function stAgain() { if (scene === 'over') return goStory(ST.ch, ST.ck); if (ST.ch >= CHAP.length - 1) return toTitle(); goStory(ST.ch + 1); }
-function toTitle() { ST.on = false; ST.talk = ST.card = ST.ls = null; npcs = []; own2ui(); document.body.classList.remove('play', 'train', 'talk', 'blk'); $('dlg').hidden = true; $('end').hidden = true; panel(false); useStage(0); scene = 'title'; p = null; setup('title'); p.x = 560; p.z = 188; cam = p.x - W / 2; $('title').hidden = false; titleTxt(); setAmb(); }
+function toTitle() { INF = null; $('boon').hidden = true; infBtn(); ST.on = false; ST.talk = ST.card = ST.ls = null; npcs = []; own2ui(); document.body.classList.remove('play', 'train', 'talk', 'blk'); $('dlg').hidden = true; $('end').hidden = true; panel(false); useStage(0); scene = 'title'; p = null; setup('title'); p.x = 560; p.z = 188; cam = p.x - W / 2; $('title').hidden = false; titleTxt(); setAmb(); }
 function stLeave() { ST.on = false; ST.talk = ST.card = null; ST.dark = 0; ST.mute = 0; ST.fx = undefined; npcs = []; ST.ls = null; $('dlg').hidden = true; document.body.classList.remove('talk', 'blk', 'm1', 'bare', 'learn'); }
 function titleTxt() { $('bStory').textContent = ST.max ? `繼續故事：${CHAP[ST.max].n} ${CHAP[ST.max].t}` : '開始故事'; }
 function openChap() { $('cList').innerHTML = CHAP.map((c, i) => { const ok = i <= ST.max || ST.all; return `<button data-ch="${i}" ${ok ? '' : 'disabled'}><small>${c.n}</small><strong>${ok ? c.t : '？？？'}</strong>${ok && SCB['c' + i] ? `<em>${SCB['c' + i].g}　${fmt(SCB['c' + i].s)}</em>` : ''}</button>`; }).join(''); $('chap').hidden = false; }
