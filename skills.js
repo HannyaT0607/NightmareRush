@@ -145,7 +145,7 @@ const SK_FX = {
 /* ───────── 介面 ───────── */
 let tabB = 0, selN = null;
 function openTree(b) { paused = true; releaseAll(); $('tree').hidden = false; $('panel').hidden = true; if (b !== undefined) tabB = b; drawTree(); }
-const closeTree = () => { $('tree').hidden = true; treeTxt(); if (scene !== 'title') paused = false; };
+const closeTree = () => { $('tree').hidden = true; treeTxt(); if (scene !== 'title' && $('pause').hidden) paused = false; };
 function drawTree() {
   const m1 = document.body.classList.contains('m1'), show = i => i < 4 ? ownM(i) : !m1; if (!show(tabB)) tabB = [0, 1, 2, 3].find(ownM) ?? 0;
   const col = tabB < 4 ? EMO[tabB].c : '#f0ede2', L = Object.values(SK).filter(s => s.b === tabB && !(m1 && s.id === 'jx')), rows = Math.max(...L.map(s => s.p[1])) + 1; if (!selN || SK[selN].b !== tabB) selN = L[0].id; $('tree').style.setProperty('--c', col);
@@ -158,6 +158,6 @@ function drawTree() {
 $('tree').onclick = e => {
   const t = e.target.closest('button'); if (!t) return; audio(); if (t.dataset.b) { tabB = +t.dataset.b; drawTree(); } else if (t.dataset.n) { selN = t.dataset.n; drawTree(); }
   else if (t.id === 'tBuy') { const s = SK[selN]; if (canBuy(s)) { own.add(s.id); paid.add(s.id); shards -= s.c; saveSk(); sfx('learn'); drawTree(); } }
-  else if (t.id === 'tTry') { const s = SK[selN]; if (scene === 'battle') { t.textContent = '戰鬥中沒辦法試看'; return; } $('tree').hidden = true; $('title').hidden = true; $('end').hidden = true; document.body.classList.add('play', 'train'); paused = false; playDemo({ n: s.n, s: s.s, foes: s.foes, pos: s.pos, pv: s.id }); if (s.pre) s.pre(); }
+  else if (t.id === 'tTry') { const s = SK[selN]; startPv({ n: s.n, s: s.s, foes: s.foes, pos: s.pos, pv: s.id, pre: s.pre && (() => s.pre()) }, 'tree'); }
   else if (t.id === 'tAll') { own = new Set(Object.keys(SK)); saveSk(); drawTree(); } else if (t.id === 'tNone') { for (const i of paid) if (own.has(i)) shards += SK[i].c; own = new Set(XN.filter(i => own.has(i) && !paid.has(i))); paid.clear(); saveSk(); drawTree(); } else if (t.id === 'tClose') closeTree();
 };

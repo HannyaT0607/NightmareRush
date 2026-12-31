@@ -418,9 +418,9 @@ function updShots() {
 /* ───────── 每格更新 ───────── */
 let demo = null;
 function stepDemo() {
-  if (!demo) return; const d = demo; d.age++; if (d.up && --d.up.n <= 0) { release(d.up.k); d.up = null; } if (d.wait > 0) { d.wait--; return; }
+  if (!demo || demo.done) return; const d = demo; d.age++; if (d.up && --d.up.n <= 0) { release(d.up.k); d.up = null; } if (d.wait > 0) { d.wait--; return; }
   if (d.pend) { if (serial !== d.ser || ++d.pt > 34) d.pend = false; else return; }
-  if (d.i >= d.s.length) { if (((combo.t <= 0 && !p.mv && !shots.length && !queue.length) || d.age > 1500) && ++d.end > (d.pv ? 60 : 30)) { d.done = 1; stopDemo(); } return; }
+  if (d.i >= d.s.length) { if (((combo.t <= 0 && !p.mv && !shots.length && !queue.length) || d.age > 1500) && ++d.end > (d.pv ? 60 : 30)) { d.done = 1; if (!SNAP) stopDemo(); } return; }
   const k = d.s[d.i]; if (k === 'E') { if (!canCancel()) return; buf.L = { t: T }; d.i++; d.wait = 14; return; } if (k[0] === 'w') { d.wait = +k.slice(1); d.i++; return; }
   if (k[0] === 'G') { const dx = +k.slice(1) - p.x, D = dx > 0 ? 'r' : 'l'; if (Math.abs(dx) < 7) { release('l'); release('r'); d.i++; d.wait = 6; } else if (!p.mv) { if (!held[D]) press(D); p.run = dx > 0 ? 1 : -1; } return; }
   if (k[0] === '!') { if (!(p.mv && p.hit && canSwitch()) || p.stop) { if (!p.mv && (d.tw = (d.tw || 0) + 1) > 90) { d.tw = 0; d.i++; } return; } d.tw = 0; press(k[1]); release(k[1]); d.i++; d.wait = 3; return; }
@@ -432,7 +432,7 @@ function stepDemo() {
   if (/^[<>^v][JX]$/.test(k)) buf.J = { t: T, x: k[1] === 'X', c: { '<': 'b', '>': 'f', '^': 'u', v: 'd' }[k[0]] }; else if ('fudAB'.includes(k)) { buf.J = { t: T, x: true, c: { f: 'n', u: 'u', d: 'd', A: 'f', B: 'b' }[k] }; } else { held[k] = false; press(k); d.up = { k, n: 3 }; }
 }
 function playDemo(q) { const D = typeof q === 'object' ? q : DEMOS[q], i = 0; preview = D.pv || null; releaseAll(); scene = 'train'; opt.fight = false; useStage(0); p = null; setup('train'); if (D.pos) { p.x = D.pos; p.z = 188; cam = clamp(p.x - W / 2, 0, WORLD - W); } foes.length = 0; if (D.foes) D.foes.forEach(q => addFoe(...q)); else addFoe(457, 212); foes.length || 0; if (!D.foes) addFoe(474, 219); demo = { i: 0, s: D.s.split(' '), wait: 30, age: 0, end: 0, n: D.n, pv: D.pv }; onDemo(); }
-function stopDemo() { if (!demo) return; const pv = demo.pv && demo.done; demo = null; preview = null; if (pv) later(2, () => openTree()); releaseAll(); if (foes.length < 3) addFoe(clamp(p.x + 120, 60, WORLD - 60), 222, 'b'); onDemo(); }
+function stopDemo() { if (!demo) return; demo = null; preview = null; releaseAll(); if (foes.length < 3) addFoe(clamp(p.x + 120, 60, WORLD - 60), 222, 'b'); onDemo(); }
 let tgt = null, tgtT = 0, hurtT = 0;
 function tick() {
   T++; for (const q of [p, ...foes, ...shots]) { q.lx = q.x; q.ly = q.y; if (q.sqz > 0) q.sqz--; } ambient(); if (mRel && T - mRel > 9) { if (!mUsed) buf.M = { t: T, m: p.pm }; mUsed = true; mRel = 0; } stepDemo(); updPlayer(); foes.forEach(updFoe); foes = foes.filter(e => e.st !== 'dead'); updShots(); updProps(); updBots(); updMarks(); updSkills(); updCloth(); updHands(); if (tgtT > 0) tgtT--; if (hurtT > 0) hurtT--;

@@ -15,7 +15,7 @@
   <canvas id="hc" width="480" height="270" aria-hidden="true"></canvas>
   <div id="hud"><div class="face"><canvas id="face"></canvas></div><div class="bars"><div class="nm"><b id="emo">喜</b><span id="role">近身格鬥</span></div><div class="bar" id="hp"><s id="hpn"></s></div><div class="bar mp" id="mp"></div><div id="buffs"></div><small id="shd"></small></div></div>
   <div id="tgt"><span id="tn"></span><div class="bar" id="tb"></div></div>
-  <div id="top"><span id="mode">練習</span><button id="foeT">敵人：木樁</button><button id="menu">出招表</button></div>
+  <div id="top"><span id="mode">練習</span><button id="foeT">敵人：木樁</button><button id="menu">選單</button></div>
   <div id="combo"><strong id="rank"></strong><em id="cx"></em><div id="cl"><b id="cn">0</b><span>連擊</span></div><canvas id="ct" width="72" height="11"></canvas><em id="cq"></em><em id="cd"></em><div id="cm"></div></div>
   <div id="log"></div>
   <div id="banner" hidden></div>
@@ -33,17 +33,19 @@
   <div id="btns"><button data-k="M" class="m" id="bM"><b data-n="變">變</b><i id="mL"></i></button><button data-k="X" class="x"><b data-n="技">技</b></button><button data-k="L" class="l"><b data-n="閃">閃</b></button><button data-k="J" class="j"><b data-n="攻">攻</b><i id="jL"></i></button></div>
 </section>
 <aside id="tree" hidden><div class="in"><header><h1>技能樹</h1><span>碎片 <b id="tSh"></b></span><button id="tClose">關閉</button></header><div id="tTabs"></div><p id="tTag"></p><div id="tBody"><div id="tMap"></div><div id="tInfo"></div></div><footer><button id="tAll">測試用：全部學會</button><button id="tNone">全部忘掉，拿回碎片</button></footer></div></aside>
-<aside id="chap" hidden><div class="in"><header><h1>章節</h1><button id="cClose">關閉</button></header><div id="cList"></div><p>通過一章之後，才會打開下一章。</p><div class="row"><button id="cAll">測試用：打開全部章節</button></div><h2>面具設計</h2><p>點選喜歡的一套，遊戲裡的面具會全部一起換掉。</p><div class="msets"></div><h2>亂鬥</h2><p>不看劇情，四張面具全部開放，直接挑戰六波敵人。</p><div class="row"><button id="bFight">雨夜街道</button><button id="bFight2">夜間校園</button><button id="bDemo">看示範連段</button></div></div></aside>
+<aside id="chap" hidden><div class="in"><header><h1>章節</h1><button id="cClose">關閉</button></header><div id="cList"></div><p>通過一章之後，才會打開下一章。</p><div class="row"><button id="cAll">測試用：打開全部章節</button></div><div id="cEx"><h2>面具設計</h2><p>點選喜歡的一套，遊戲裡的面具會全部一起換掉。</p><div class="msets"></div><h2>亂鬥</h2><p>不看劇情，四張面具全部開放，直接挑戰六波敵人。</p><div class="row"><button id="bFight">雨夜街道</button><button id="bFight2">夜間校園</button><button id="bDemo">看示範連段</button></div></div></div></aside>
 <aside id="cred" hidden><div class="in"><header><h1>製作名單</h1><button id="rClose">關閉</button></header>
 <p>這個遊戲用到了下面這些免費開放的作品，謝謝它們的作者。</p>
 <h2>字體</h2><dl class="c cr"><div><dt><a href="https://github.com/ACh-K/Cubic-11" target="_blank" rel="noopener">Cubic 11</a></dt><dd><em>ACh-K</em><span>俐方體 11 號，遊戲裡大部分的文字</span><i><a href="licenses/Cubic11.txt" target="_blank" rel="noopener">自由授權</a></i></dd></div><div><dt><a href="https://github.com/Kinutafontfactory/Yuji" target="_blank" rel="noopener">Yuji Syuku</a></dt><dd><em>Yuji Kataoka, Kinuta Font Factory</em><span>標題和毛筆字</span><i><a href="licenses/YujiSyuku-OFL.txt" target="_blank" rel="noopener">SIL OFL 1.1</a></i></dd></div></dl><p class="sm">兩套字體都只收錄遊戲用得到的字。</p>
 <h2>音樂</h2><dl class="c cr"><div><dt><a href="https://opengameart.org/content/battle-theme-a" target="_blank" rel="noopener">Battle Theme A</a></dt><dd><em>cynicmusic</em><span>精英戰的音樂</span><i>CC0</i></dd></div><div><dt>Gymnopédie No. 1</dt><dd><em>Erik Satie, 1888</em><span>首頁和最後一戰的曲子，由此改編</span><i>公版</i></dd></div><div><dt>Westminster Quarters</dt><dd><em>1793</em><span>學校的鐘聲旋律</span><i>公版</i></dd></div></dl><p class="sm">其他場景和頭目的曲子，是為這個遊戲編的。</p>
 <h2>樂器取樣</h2><dl class="c cr"><div><dt><a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noopener">VSCO 2 Community Edition</a></dt><dd><em>Versilian Studios, Sam Gossner</em><span>鋼琴、弦樂、銅管、打擊</span><i>CC0</i></dd></div><div><dt><a href="https://github.com/sgossner/VCSL" target="_blank" rel="noopener">VCSL</a></dt><dd><em>Versilian Studios, Sam Gossner</em><span>鐘聲和敲擊樂器</span><i>CC0</i></dd></div></dl>
 <h2>畫面、音效、程式</h2><p>像素圖和音效都是為這個遊戲做的，由程式直接畫出來、合成出來，沒有使用現成的素材。程式也沒有用到外部套件。</p></div></aside>
+<aside id="pause" hidden><div id="pBox"><h1>暫停</h1><p id="pWhere"></p>
+  <button id="pGo" class="big">繼續</button><button id="pAgain" class="big alt">重新開始</button><button id="pMoves" class="big alt">出招表</button><button id="pTree" class="big alt">技能樹</button><button id="pChap" class="big alt">章節</button><button id="pSet" class="big alt">設定</button><button id="pTitle" class="big alt">回到標題</button><button id="pBoss1" class="big alt">測試用：直接打路人夫妻</button><button id="pBoss2" class="big alt">測試用：直接打導師</button></div></aside>
 <aside id="panel" hidden>
   <div class="in">
-    <header><h1>出招表</h1><button id="close">繼續</button></header>
-    <div class="row"><button id="pChap">章節</button><button id="pTitle">回到標題</button><button id="pTrain">練習連段</button><button id="pFight">第一關 雨夜街道</button><button id="pFight2">第二關 夜間校園</button><button id="pBoss1">測試用：直接打路人夫妻</button><button id="pBoss2">測試用：直接打導師</button><button id="pTree">技能樹</button></div>
+    <header><h1>出招表</h1><button id="close">關閉</button></header>
+    <div id="pMv">
     <div class="sw"><h2>示範連段</h2><div id="demos"></div>
     <h2>換面派生</h2><p>按住「變」再推方向就能換面具：右是喜、下是怒、左是哀、上是樂。出招途中換面會接出派生攻擊，接出哪一招，由換面前最後一下的方向決定。用方向打出來的派生，還會帶著上一張面具的餘韻：喜會飛出笑彈，怒會著火，哀會飛出淚彈並讓人變慢，樂會往上捲。每次換面之後要先打一下，再換才會有派生，連續換面不會打人。換面不會打斷連段，打到第幾下會直接算到新面具上。在打中的瞬間換面，派生的傷害更高，段數也會多算一下。單點一下「變」就換回上一張。</p><div id="trs"></div></div>
     <div class="sw"><h2>複合情緒</h2><p>同一套連段裡，兩張面具都打過人，第三下以後不推方向按「技」，兩種情緒就會混在一起，變成特殊的招式。最後用過的兩張面具決定出哪一種，要花兩格情緒，打中之後身上會留下幾秒的增幅效果。四張面具都打過、情緒又全滿，就是「五味雜陳」。情緒不夠的時候，會改出一般的收尾技。</p><div id="cxs"></div></div>
@@ -54,9 +56,11 @@
     <h2>頭目</h2><dl class="c"><div><dt>路人先生</dt><dd>挺著肚子，很會講道理。拖鞋丟出去還會自己回來</dd></div><div><dt>路人太太</dt><dd>剛從市場回來，手上什麼都能拿來丟</dd></div><div><dt>夫妻合體技</dt><dd>感情很好，好到其中一個倒下的時候，另一個會變得很可怕</dd></div><div><dt>導師</dt><dd>上課的規矩很多。聽到點名的時候，教室裡不會只有你一個人</dd></div><div><dt>他們都一樣</dt><dd>打得太順的時候，要小心一點</dd></div></dl>
     <h2>基本操作</h2>
     <dl class="c"><div><dt>攻＋方向</dt><dd>前、後、上、下各有一條三段的連段，按住方向連按「攻」就會打完。「前」是往敵人那邊推，「後」是往反方向推</dd></div><div><dt>中途換方向</dt><dd>隨時都可以換。第三下是收尾：前把人打飛，後把人拉回來，上把人打上天，下打得到倒地的人</dd></div><div><dt>追擊</dt><dd>收尾打中之後再按一次「攻」，會直接追到對方面前。哀則是把人拉回來</dd></div><div><dt>技</dt><dd>連段的收尾，每次花一格情緒。先打幾下再按，打越多下，出來的招越強：兩下是加強版，三下以上會變成另一招。推不同方向，收尾也不同</dd></div><div><dt>閃</dt><dd>會往推的方向閃，沒有推就往後跳。出招途中也能閃，在空中則是衝刺</dd></div><div><dt>完美閃避</dt><dd>在快要被打到的瞬間閃過去，時間會慢下來，這時按「攻」會直接追到對方面前反擊</dd></div><div><dt>飛上天</dt><dd>喜和樂往上打三下，會帶著敵人一起升空，接著就能打空中連段。哀只會把敵人托在空中，自己留在地上。怒打不上去，但最會把空中的人砸下來</dd></div><div><dt>鍵盤</dt><dd><span id="kNote"></span><span class="sw" id="kNote2"></span>按 Esc 可以打開或關掉這一頁</dd></div></dl>
-    <h2>面具設計</h2><div class="msets"></div>
-    <h2>設定</h2><div id="opts"></div><h2>按鍵設定</h2><p>接鍵盤玩的時候可以改。點一下右邊的格子，再按想用的鍵；按到別人的鍵就會互換，Esc 取消。</p><div id="binds"></div><div class="row"><button id="bReset">按鍵恢復預設</button></div><h2>進度</h2><p>清除故事進度、碎片和學過的招式，從序章重新開始。設定和最高分會留著。</p><div class="row"><button id="bWipe">從頭開始</button></div><h2>語言</h2><div class="row"><button id="pLang"></button></div>
+    </div><div id="pSt">
+    
+    <h2>設定</h2><div id="opts"></div><h2>面具設計</h2><div class="msets"></div><h2>按鍵設定</h2><p>接鍵盤玩的時候可以改。點一下右邊的格子，再按想用的鍵；按到別人的鍵就會互換，Esc 取消。</p><div id="binds"></div><div class="row"><button id="bReset">按鍵恢復預設</button></div><h2>進度</h2><p>清除故事進度、碎片和學過的招式，從序章重新開始。設定和最高分會留著。</p><div class="row"><button id="bWipe">從頭開始</button></div><h2>語言</h2><div class="row"><button id="pLang"></button></div>
     <h2>音樂</h2><p>首頁和最後一戰改編自薩提〈Gymnopédie No.1〉，學校的曲子用了西敏寺鐘聲，兩首都是公版。精英戰是 cynicmusic〈Battle Theme A〉（CC0）。其他場景和頭目的曲子是為這個遊戲編的，樂器取樣來自 VSCO 2 Community Edition（CC0）。</p>
+    </div>
   </div>
 </aside>
 <script src="lang.js"></script>
@@ -87,6 +91,6 @@
 <script src="keys.js"></script>
 <script src="inf.js"></script>
 <script src="rift.js"></script>
-<script src="main.js"></script>
+<script src="main.js"></script><script src="menu.js"></script>
 </body>
 </html>

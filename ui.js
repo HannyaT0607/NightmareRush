@@ -22,5 +22,5 @@ function buildUI() {
 const skin = m => { const S = document.documentElement.style; if (window._dj) { S.setProperty('--dj', _dj[m][0]); S.setProperty('--dnub', _dj[m][1]); } };
 function brushAll() { // 字型載入後，把固定的毛筆字換上
   brushC.clear(); document.querySelectorAll('.br').forEach(e => e._br = 0); brush($('emo'), EMO[p ? p.m : 0].n, 20, 1.34); document.querySelectorAll('#btns button').forEach(b => { let q = b.querySelector('b'); if (q && isEN) q.textContent = tr(q.dataset.n); else if (q) brush(q, q.dataset.n, b.classList.contains('j') ? 22 : b.classList.contains('m') ? 26 : 17, b.classList.contains('m') ? 1.34 : 1.67); });
-  brush(document.querySelector('#panel h1'), '出招表', 22, 1.67); brush(document.querySelector('#tree h1'), '技能樹', 22, 1.67); brush(document.querySelector('#cred h1'), '製作名單', 22, 1.67); document.querySelectorAll('#tabs b,#tTabs b').forEach(b => brush(b, b.dataset.n, 22, 1.34));
+  brush(document.querySelector('#panel h1'), $('panel').classList.contains('set') ? '設定' : '出招表', 22, 1.67); brush(document.querySelector('#chap h1'), '章節', 22, 1.67); brush(document.querySelector('#pause h1'), '暫停', 22, 1.67); brush(document.querySelector('#tree h1'), '技能樹', 22, 1.67); brush(document.querySelector('#cred h1'), '製作名單', 22, 1.67); document.querySelectorAll('#tabs b,#tTabs b').forEach(b => brush(b, b.dataset.n, 22, 1.34));
 }
