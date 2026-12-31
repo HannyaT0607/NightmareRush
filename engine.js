@@ -330,7 +330,7 @@ function strike(e, a) {
   add({ k: 'num', s: d, x: e.x + rnd(-8, 8), y: e.y + 62, z: e.z, m: a.m, big: hv, sm: a.stop < 6, life: hv ? 42 : 26 });
   combo.n++; { const key = a.env ? 'env' : p.mv ? p.mv.id : 's' + p.m; const fr_ = p.scK !== serial ? !combo.seen.has(key) : p.scF; p.scK = serial; p.scF = fr_; scHit(a, fr_, Math.min(d, Math.max(0, e.hp + d))); combo.sc += combo.seen.has(key) ? .6 : 4; combo.seen.add(key); } stat.use[a.m] = (stat.use[a.m] || 0) + d; stat.best = Math.max(stat.best, combo.n); combo.dmg += d; combo.t = 62 + 30 * bn('long'); combo.pop = hv ? 14 : 7; combo.hv = hv; combo.best = Math.max(combo.best, combo.n);
   bossEscape(e, a);
-  if (e.hp <= 0 && e.st !== 'held') { if (scene === 'train') e.hp = e.max; else if (e.st !== 'dying') { e.dying = 1; fire('kill', e, a); if (e.st !== 'air') { e.st = 'air'; e.vy = 4; e.y = .1; e.vx = a.dir * 3; } if (foes.filter(q => q.hp > 0).length === 0) { sfx('ko'); slowT = 36; slowF = .25; flashA = .5; } } }
+  if (e.hp <= 0 && e.st !== 'held') { if (scene === 'train') e.hp = e.max; else if (e.st !== 'dying') { e.dying = 1; fire('kill', e, a); if (e.st !== 'air') { e.st = 'air'; e.vy = 4; e.y = .1; e.vx = a.dir * 3; } if (foes.filter(q => q.hp > 0).length === 0) { sfx('ko'); const big = e.boss || e.elite; slowT = big ? 16 : 6; slowF = big ? .32 : .42; flashA = big ? .5 : .22; } } }
 }
 function updFoe(e) {
   e.flash > 0 && e.flash--; if (e.stop > 0) { e.stop--; return; } e.inv > 0 && e.inv--; e.t++; if (e.trapT > 0) e.trapT--; wardMind(e); foeMind(e);
