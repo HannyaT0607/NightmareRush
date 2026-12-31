@@ -28,10 +28,10 @@ function hitProp(q, dir, heavy) {
   if (q.k === 'sign' || q.k === 'ac') { if (q.hp <= 0) { q.st = 'creak'; sfx('creak', 0, q.x); q.t = 0; q.fx = p.x + p.dir * 14; } }
   else if (/gas|ext/.test(q.k)) { if (q.st === 'fuse' || q.hp <= 0) boomGas(q); else { q.st = 'fuse'; sfx('hiss', 0, q.x); q.t = 0; q.vx = dir * 5.4; } }
   else if (q.k === 'scoot') { q.st = 'tip'; q.t = 0; q.hit = {}; }
-  else if (q.k === 'vend') { const ty = ['tea', 'can', 'herb', 'charm'][(q.n = (q.n === undefined ? Math.random() * 4 | 0 : q.n + 1)) % 4]; items.push({ k: ty, x: q.x + rnd(-8, 8), y: 16, z: q.z + 6, vx: rnd(-1, 1), vy: 3.6, vz: 1.2, t: 0 }); if (q.hp <= 0) { q.st = 'broken'; q.t = 0; } }
+  else if (q.k === 'vend') { if (q.hp <= 0) { q.st = 'broken'; q.t = 0; for (let i = Math.random() < .3 ? 2 : 1; i > 0; i--) items.push({ k: pickItem(1), x: q.x + rnd(-8, 8), y: 16, z: q.z + 6, vx: rnd(-1, 1), vy: 3.6, vz: 1.2, t: 0 }); } } // 打壞才掉，一台一樣，偶爾兩樣
   else if (q.k === 'box') { if (q.hp <= 0) { q.st = 'broken'; q.t = 0; sfx('zap', 0, q.x); sfx('thunder'); kick(6, .4, '#dff2ff'); zones.push({ x: q.x, z: 206, r: 92, t: 0, life: 260 }); } }
   else if (q.k === 'copy') { if (q.hp <= 0) { q.st = 'broken'; q.t = 0; sfx('vend', 0, q.x); kick(5); for (let i = 0; i < 40; i++) add({ k: 'shard', x: q.x + rnd(-14, 14), y: rnd(16, 44), z: q.z + rnd(2, 30), vx: rnd(-4, 4), vy: rnd(1, 5.4), g: .09, c: i % 4 ? '#f4f3ea' : '#c9ccc4', s: rnd(3, 7), life: rnd(50, 100), a: rnd(9) }); for (const e of foes) if (canEnv(e) && Math.abs(e.x - q.x) < 92 && Math.abs(e.z - q.z) < 62) envHit(e, { dmg: 10, kx: 1, ky: 0, stop: 8, fl: 'S' }, q.x); } }
-  else if (q.k === 'stove') { q.st = 'broken'; q.t = 0; for (let i = 0; i < 6; i++) shot({ k: 'ember', x: q.x, y: 26, z: q.z + i * 7 - 6, vx: dir * rnd(2.4, 6), vy: rnd(1.5, 3.4), g: .16, vz: rnd(-.2, .9), r: 10, dmg: 6, kx: 1, ky: 2.6, stop: 4, life: 60, env: 1, mul: 1 }); buff('atk', 600, '火氣'); }
+  else if (q.k === 'stove') { q.st = 'broken'; q.t = 0; for (let i = 0; i < 6; i++) shot({ k: 'ember', x: q.x, y: 26, z: q.z + i * 7 - 6, vx: dir * rnd(2.4, 6), vy: rnd(1.5, 3.4), g: .16, vz: rnd(-.2, .9), r: 10, dmg: 6, kx: 1, ky: 2.6, stop: 4, life: 60, env: 1, mul: 1 }); buff('atk', 420, '火氣'); }
   else { q.st = 'fly'; q.t = 0; q.hit = {}; q.vx = dir * (heavy ? 9 : 7); q.vy = 2.8; q.y = Math.max(q.y, 14); sfx('swing', true, q.x); }
   return true;
 }
@@ -39,8 +39,10 @@ function boomGas(q) { q.st = 'gone'; q.t = 0;
   if (q.k === 'ext') { sfx('hiss', 0, q.x); sfx('explode', 0, q.x); kick(7, .25, '#ffffff'); ring(q.x, 0, q.z, '#ffffff', 96, 22); for (let i = 0; i < 46; i++) add({ k: 'dot', x: q.x + rnd(-60, 60), y: rnd(0, 50), z: q.z + rnd(-16, 16), vx: rnd(-.8, .8), vy: rnd(0, .7), g: 0, c: ['#ffffff', '#dfe6e6', '#c3cccf'][i % 3], s: rnd(4, 9), life: rnd(40, 90) }); for (const e of foes) if (canEnv(e) && Math.abs(e.x - q.x) < 86 && Math.abs(e.z - q.z) < 44) envHit(e, { dmg: PK.ext.dmg, kx: 1, ky: 0, stop: 10, fl: 'S' }, q.x); return; } // 粉霧：不炸飛，但整片敵人會愣住
   blast(q.x, q.z, 78, PK.gas.dmg); }
 function buff(k, t, w) { p.bf[k] = Math.max(p.bf[k] || 0, t); sfx('item'); p.glow = 14; add({ k: 'word', s: w, x: p.x, y: p.y + 84, z: p.z, c: '#ffffff', life: 46 }); }
+/* 補給品：DROP 小兵掉落的機率，ATKUP 攻擊提升的倍率；平安符只有販賣機會掉 */
+const DROP = .06, ATKUP = 1.2, pickItem = v => { const r = Math.random(); return v && r > .88 ? 'charm' : r < .4 ? 'tea' : r < .72 ? 'herb' : 'can'; };
 const ITEM = {
-  tea: ['珍奶 回血', () => { p.hp = Math.min(100, p.hp + 35); }], herb: ['青草茶 情緒全滿', () => { p.mp = 100; p.bf.mp = 480; }], can: ['提神飲料 攻擊提升', () => { p.bf.atk = Math.max(p.bf.atk || 0, 600); }], charm: ['平安符 擋一次傷害', () => { p.bf.ward = 99999; }],
+  tea: ['珍奶 回血', () => { p.hp = Math.min(100, p.hp + 20); }], herb: ['青草茶 補一格情緒', () => { p.mp = Math.min(100, p.mp + BAR); }], can: ['提神飲料 攻擊提升', () => { p.bf.atk = Math.max(p.bf.atk || 0, 420); }], charm: ['平安符 擋一次傷害', () => { p.bf.ward = 99999; }],
 };
 function swingProps(x0, x1, lo, hi, z, dz, key, dir, heavy) { // 玩家攻擊框掃到物件
   let any = false; for (const q of props) {

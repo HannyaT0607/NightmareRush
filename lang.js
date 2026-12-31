@@ -267,6 +267,8 @@ const EN = {
 "變電箱": "Power box",
 "打壞之後積水會漏電，範圍內的敵人會麻痺": "Break it and the puddle goes live, stunning anyone in it",
 "販賣機": "Vending machine",
+"打壞以後會掉飲料：珍奶回血、青草茶補情緒、提神飲料提高攻擊，運氣好會有擋一次傷害的平安符": "Break it for drinks: bubble tea heals, herbal tea restores emotion, energy drinks boost attack. With luck, a charm that blocks one hit",
+"青草茶 補一格情緒": "Herbal tea: +1 emotion bar",
 "最多會掉三樣東西：珍奶回血、青草茶補情緒、提神飲料提高攻擊、平安符能擋一次傷害": "Drops up to three items: bubble tea heals, herbal tea restores emotion, energy drinks boost attack, a charm blocks one hit",
 "金爐": "Incense burner",
 "會噴出火星，自己的攻擊也會提高": "Showers sparks and boosts your attack",
