@@ -3,6 +3,12 @@
 let LANG = 'zh'; try { LANG = localStorage.getItem('nr-lang') || (/^zh/i.test(navigator.language || 'zh') ? 'zh' : 'en'); } catch (e) {}
 const isEN = LANG === 'en';
 const EN = {
+"撿到的碎片可以在「出招表→技能樹」學招式。第一輪學不完，先挑喜歡的": "Spend shards in Moves \u2192 Skill Tree. One playthrough won't buy everything, so start with what you like",
+"全部忘掉，拿回碎片": "Forget all, refund shards",
+"進度": "Progress",
+"清除故事進度、碎片和學過的招式，從序章重新開始。設定和最高分會留著。": "Clears your story progress, shards and learned moves, and starts again from the prologue. Settings and best scores are kept.",
+"從頭開始": "Start over",
+"再按一次就會清除": "Press again to erase",
 "手機直式也顯示完整招式": "Show the full list in portrait too",
 "打中": "Hits",
 "長連段": "Long combos",
@@ -1585,6 +1591,7 @@ const EN = {
 };
 /* 帶變數的句子 */
 const ENP = [
+  [/^技能樹（能學 (\d+) 招）$/, 'Skill Tree ($1 to learn)'],
   [/^最高 ([\d,]+)$/, 'Best $1'],
   [/^(.+的人)，換成$/, (a, s) => t_(s) + ' →'],
   [/^(.+)・強$/, (a, s) => t_(s) + ' +'],

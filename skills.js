@@ -93,13 +93,22 @@ const locked = id => ST.on && LOCK[id] && !has(LOCK[id]);
 for (const id in SK) SK[id].id = id;
 
 /* ───────── 狀態與存檔 ───────── */
-const KEYS = 'yuye-skill-v2'; let own = new Set(), shards = 10, preview = null;
-try { const v1 = localStorage.getItem('yuye-skill-v1'), o = JSON.parse(localStorage.getItem(KEYS) || 'null') || (v1 ? (q => ({ own: q.own, sh: (+q.sh || 0) + 20 }))(JSON.parse(v1)) : null); if (o) { own = new Set((o.own || []).filter(i => SK[i])); shards = +o.sh || 0; } } catch (e) {}
-const saveSk = () => { try { localStorage.setItem(KEYS, JSON.stringify({ own: [...own], sh: shards })); } catch (e) {} };
+const KEYS = 'yuye-skill-v2'; let own = new Set(), shards = 6, preview = null, paid = new Set(), GL = null, gR = 0, gF = 0, gGot = 0; // paid 花碎片買的；GL 每一章、每一關已經領過多少；gR 這一趟累計
+const XN = ['jx', 'ax', 'sx', 'lx'];
+try { const v1 = localStorage.getItem('yuye-skill-v1'), o = JSON.parse(localStorage.getItem(KEYS) || 'null') || (v1 ? (q => ({ own: q.own, sh: (+q.sh || 0) + 20 }))(JSON.parse(v1)) : null); if (o) { own = new Set((o.own || []).filter(i => SK[i])); shards = +o.sh || 0; paid = new Set(o.pd ? o.pd.filter(i => own.has(i)) : [...own].filter(i => !XN.includes(i))); GL = o.gl || null; } } catch (e) {}
+const saveSk = () => { try { localStorage.setItem(KEYS, JSON.stringify({ own: [...own], sh: shards, pd: [...paid], gl: GL || {} })); } catch (e) {} };
 const has = id => preview === id || own.has(id);
 const fire = (h, ...a) => { for (const id in SK) if (SK[id][h] && has(id)) SK[id][h](...a); };
 const skMul = a => { let m = 1; for (const id in SK) if (SK[id].mul && has(id)) m *= SK[id].mul(a); return m; };
-const gain = n => { if (scene === 'battle') { shards += n; saveSk(); } };
+/* 碎片：第一次打到的部分全額，之前已經領過的部分（重玩、死掉重來）只給一半 */
+function gainSh(n) {
+  if (!GL) { GL = {}; for (let i = 0; i < ST.max + (GOLD ? 1 : 0); i++) GL['c' + i] = 999; } // 舊存檔：過關的章節都算領過
+  const k = scKey(), prev = GL[k] || 0, full = clamp(gR + n - Math.max(prev, gR), 0, n); gR += n; GL[k] = Math.max(prev, gR); gF += full + (n - full) * .5; const w = Math.floor(gF); gF -= w; shards += w; gGot += w; saveSk();
+}
+const gain = n => { if (scene === 'battle') gainSh(n); };
+const giftSk = k => { if (paid.has(k)) { paid.delete(k); shards += SK[k].c; } own.add(k); saveSk(); }; // 劇情送的；自己先買了就退回碎片
+const canLearn = () => Object.values(SK).filter(s => (s.b > 3 ? !document.body.classList.contains('m1') : ownM(s.b)) && canBuy(s)).length;
+const treeTxt = () => { const n = canLearn(); $('eTree').textContent = n ? `技能樹（能學 ${n} 招）` : '技能樹'; };
 const canBuy = s => !own.has(s.id) && shards >= s.c && (!s.q.length || s.q.some(q => own.has(q))) && (!s.r || own.has(s.r));
 function updSkills() {
   for (const q of queue) q.t--; const go = queue.filter(q => q.t <= 0); queue = queue.filter(q => q.t > 0); go.forEach(q => q.f()); if (p.y <= 0) { p.stomp = 0; p.airN = 0; } if (p.sharp > 0) p.sharp--; if (p.echo && --p.echo.t <= 0) p.echo = null;
@@ -136,7 +145,7 @@ const SK_FX = {
 /* ───────── 介面 ───────── */
 let tabB = 0, selN = null;
 function openTree(b) { paused = true; releaseAll(); $('tree').hidden = false; $('panel').hidden = true; if (b !== undefined) tabB = b; drawTree(); }
-const closeTree = () => { $('tree').hidden = true; if (scene !== 'title') paused = false; };
+const closeTree = () => { $('tree').hidden = true; treeTxt(); if (scene !== 'title') paused = false; };
 function drawTree() {
   const m1 = document.body.classList.contains('m1'), show = i => i < 4 ? ownM(i) : !m1; if (!show(tabB)) tabB = [0, 1, 2, 3].find(ownM) ?? 0;
   const col = tabB < 4 ? EMO[tabB].c : '#f0ede2', L = Object.values(SK).filter(s => s.b === tabB && !(m1 && s.id === 'jx')), rows = Math.max(...L.map(s => s.p[1])) + 1; if (!selN || SK[selN].b !== tabB) selN = L[0].id; $('tree').style.setProperty('--c', col);
@@ -148,7 +157,7 @@ function drawTree() {
 }
 $('tree').onclick = e => {
   const t = e.target.closest('button'); if (!t) return; audio(); if (t.dataset.b) { tabB = +t.dataset.b; drawTree(); } else if (t.dataset.n) { selN = t.dataset.n; drawTree(); }
-  else if (t.id === 'tBuy') { const s = SK[selN]; if (canBuy(s)) { own.add(s.id); shards -= s.c; saveSk(); sfx('learn'); drawTree(); } }
+  else if (t.id === 'tBuy') { const s = SK[selN]; if (canBuy(s)) { own.add(s.id); paid.add(s.id); shards -= s.c; saveSk(); sfx('learn'); drawTree(); } }
   else if (t.id === 'tTry') { const s = SK[selN]; if (scene === 'battle') { t.textContent = '戰鬥中沒辦法試看'; return; } $('tree').hidden = true; $('title').hidden = true; $('end').hidden = true; document.body.classList.add('play', 'train'); paused = false; playDemo({ n: s.n, s: s.s, foes: s.foes, pos: s.pos, pv: s.id }); if (s.pre) s.pre(); }
-  else if (t.id === 'tAll') { own = new Set(Object.keys(SK)); saveSk(); drawTree(); } else if (t.id === 'tNone') { for (const i of own) shards += SK[i].c; shards = Math.min(shards, 400); own.clear(); saveSk(); drawTree(); } else if (t.id === 'tClose') closeTree();
+  else if (t.id === 'tAll') { own = new Set(Object.keys(SK)); saveSk(); drawTree(); } else if (t.id === 'tNone') { for (const i of paid) if (own.has(i)) shards += SK[i].c; own = new Set(XN.filter(i => own.has(i) && !paid.has(i))); paid.clear(); saveSk(); drawTree(); } else if (t.id === 'tClose') closeTree();
 };

@@ -43,7 +43,7 @@ const CHAP = [
 
   { n: '第一章', t: '押金', stage: 0, x: 90, own: [0], steps: [
     ['say', [['n', '電梯門一打開，外面竟然是騎樓，雨下得正大。'], ['me', '這條街……我以前住這裡。'], ['n', '十七歲那年的九月，他拖著行李箱搬過來。輪子壞了一顆，一路上喀啦喀啦地響。']]],
-    ['ck'], ['tip', '收集到的碎片，可以在「出招表→技能樹」學新招式'], ['go', 330, '沿著騎樓往前走'], ['learn', 'rise'], ['ck'], ['wave', 'nn'], ['tip', '快要被打到的瞬間按「閃」，時間會慢下來，這時按「攻」可以反擊'], ['wave', 'nfn'], ['go', 560, '繼續往前走'], ['npc', 'wen', 'wen', 782, 188, { pose: 'n_std' }], ['go', 742, '鐘錶行前面有人在躲雨'],
+    ['ck'], ['tip', '撿到的碎片可以在「出招表→技能樹」學招式。第一輪學不完，先挑喜歡的'], ['go', 330, '沿著騎樓往前走'], ['learn', 'rise'], ['ck'], ['wave', 'nn'], ['tip', '快要被打到的瞬間按「閃」，時間會慢下來，這時按「攻」可以反擊'], ['wave', 'nfn'], ['go', 560, '繼續往前走'], ['npc', 'wen', 'wen', 782, 188, { pose: 'n_std' }], ['go', 742, '鐘錶行前面有人在躲雨'],
     ['say', [['wen', '沒關係，你站進來一點，那邊會被雨潑到。'], ['me', '謝謝。您在等人喔？'], ['wen', '對啊。他有時候很早就來了，有時候人都到門口了，又自己走掉。'], ['wen', '你沒有帶傘啊？'], ['me', '沒關係，淋一下不會怎樣。'], ['wen', '這樣啊。那如果一到十分，十分是最不舒服，你覺得自己現在大概幾分？'], ['me', '……零分吧。'], ['wen', '好，零分。'], ['n', '她身後就是那間鐘錶行。鐵門沒有拉到底，看得到裡面的鐘，全部停在三點五十分。']]],
     ['ck'], ['go', 860, '往前走'], ['wave', 'usn'], ['ck'], ['learn', 'laugh'], ['ck'], ['wave', 'rmf'], ['ck'], ['go', 1000, '巷口有人在等'], ['elite', 'biao'], ['say', [['biao', '弟弟，這個月的錢咧？'], ['me', '我上次有講過，領薪水那天就會給。'], ['biao', '講話很有禮貌嘛。'], ['biao', '啊你是在笑什麼？我現在是在跟你收錢欸。']]], ['until', 0],
     ['say', [['n', '房租一個月六千五，超商一小時九十五塊，大夜班多十塊。這些數字，他到現在都還記得。']]],
@@ -111,6 +111,7 @@ try { ST.max = Math.min(CHAP.length - 1, +localStorage.getItem('pe-story') || 0)
 const ownM = m => !ST.on || !!ST.own[m], stBusy = () => !!(ST.talk || ST.card);
 function goStory(ch, ck) {
   audio(); lcT = 0; demo = null; onDemo(); releaseAll(); $('title').hidden = true; $('end').hidden = true; panel(false); $('chap').hidden = true; $('dlg').hidden = true; ST.mute = 0; document.body.classList.add('play'); document.body.classList.remove('train', 'talk', 'blk');
+  gR = ck ? ck.gr || 0 : 0; if (!ck) gGot = 0;
   { const f = ck ? SC.fall + 1 : 0, h = SC.hurt; SC = ck && ck.sc ? cpSc(ck.sc) : newSc(); SC.fall = f; if (f) SC.hurt = Math.max(h, 4); }
   const C = CHAP[ch], k = ck || { i: 0, own: [0, 1, 2, 3].map(m => C.own.includes(m)), bare: !!C.bare, x: C.x, dark: 0, m: 0, npcs: [] };
   useStage(C.stage); scene = 'battle'; p = null; npcs = []; setup('battle'); Object.assign(ST, { on: true, ch, i: k.i, own: k.own.slice(), talk: null, card: null, dark: k.dark, goal: null, tip: null, tipT: 0, fx: undefined, nag: k.nag || 0, wait: 0, ck: k, sw: null, until: null, gold: 0, wet: k.wet || 0, rn: 0, ls: null, mus: undefined, wb: -99 });
@@ -146,21 +147,21 @@ function stTick() {
     case 'learn': return lesson(s[1], init, next);
     case 'quiet': ST.mute = 1; setAmb(); return next();
     case 'wait': if (init) ST.wait = s[1]; if (--ST.wait <= 0) next(); return;
-    case 'ck': case 'ck2': ST.ck = { sc: cpSc(SC), i: ST.i + 1, own: ST.own.slice(), bare: p.bare, x: p.x, dark: ST.dark, m: p.m, nag: ST.nag, npcs: npcs.filter(n => !n.bye).map(n => [n.id, n.ty, n.x, n.z, { dir: n.dir, pose: n.pose, sc: n.sc }]), foes: s[0] === 'ck2' ? foes.filter(e => e.boss && e.hp > 0).map(e => ({ ty: e.ty, ek: e.ek, hp: e.hp, max: e.max, sc: e.sc, ph3: e.ph3, rage: e.rage, need: e.need })) : null, wet: ST.wet }; return next();
+    case 'ck': case 'ck2': ST.ck = { sc: cpSc(SC), gr: gR, i: ST.i + 1, own: ST.own.slice(), bare: p.bare, x: p.x, dark: ST.dark, m: p.m, nag: ST.nag, npcs: npcs.filter(n => !n.bye).map(n => [n.id, n.ty, n.x, n.z, { dir: n.dir, pose: n.pose, sc: n.sc }]), foes: s[0] === 'ck2' ? foes.filter(e => e.boss && e.hp > 0).map(e => ({ ty: e.ty, ek: e.ek, hp: e.hp, max: e.max, sc: e.sc, ph3: e.ph3, rage: e.rage, need: e.need })) : null, wet: ST.wet }; return next();
     case 'go': if (init) { ST.goal = [s[1], s[2]]; ST.gd = Math.sign(s[1] - p.x) || 1; } if (p.y <= 0 && !p.mv && ((p.x - s[1]) * ST.gd >= 0 || Math.abs(p.x - s[1]) < 12)) { ST.goal = null; next(); } return;
-    case 'wave': if (init) { sfx('wave'); p.hp = Math.min(100, p.hp + 20); parseWave(s[1]).forEach((w, i) => { addFoe(clamp(i % 2 && cam > 60 || cam > WORLD - W - 60 ? cam - 28 - i * 14 : cam + W + 28 + i * 14, 20, WORLD - 20), rnd(184, 246), w.ty); setEm(foes[foes.length - 1], w); }); foes.forEach(e => { if (e.ty === 'l') e.nagL = ['都是一家人', '他也是為你好', '不要想太多', '你要懂事']; }); return; } if (!foes.length && ++ST.wait > 34) { ST.wait = 0; gain(3); next(); } return;
+    case 'wave': if (init) { sfx('wave'); p.hp = Math.min(100, p.hp + 20); parseWave(s[1]).forEach((w, i) => { addFoe(clamp(i % 2 && cam > 60 || cam > WORLD - W - 60 ? cam - 28 - i * 14 : cam + W + 28 + i * 14, 20, WORLD - 20), rnd(184, 246), w.ty); setEm(foes[foes.length - 1], w); }); foes.forEach(e => { if (e.ty === 'l') e.nagL = ['都是一家人', '他也是為你好', '不要想太多', '你要懂事']; }); return; } if (!foes.length && ++ST.wait > 34) { ST.wait = 0; gain(1); next(); } return;
     case 'elite': p.hp = Math.min(100, p.hp + 35); { const e = stSpawn('', s[1]); if (e.ty === 'v') e.nagL = ['都是一家人', '他也是為你好', '小孩子不懂', '不要亂講']; if (s[2]) [...s[2]].forEach(ty => stSpawn(ty)); } sfx('wave'); ST.wait = 0; ST.hold = 46; return next();
     case 'boss': p.hp = Math.min(100, p.hp + 50); [...s[1]].forEach(ty => stSpawn(ty)); sfx('wave'); ST.hold = 46; return next();
     case 'until': { const B = foes.filter(e => e.boss || e.elite); if (s[1]) { if (init) B.forEach(e => e.floor = Math.round(e.max * Math.max(.02, s[1] - .08))); const h = B.reduce((a, e) => a + Math.max(0, e.hp), 0), m = B.reduce((a, e) => a + e.max, 0); if (h <= m * s[1] && !p.held && p.stop <= 0) { B.forEach(e => e.floor = 0); calm(); next(); } } else if (!foes.length) { if (++ST.wait > 40) { ST.wait = 0; ST.nag = 0; next(); } } return; }
     case 'say': if (ST.hold > 0) { ST.hold--; for (const e of foes) { e.cool = 60; e.x += (clamp(p.x + (e.x > p.x ? 1 : -1) * (e.ty === 'W' ? 122 : 88), 30, WORLD - 30) - e.x) * .08; } return; } calm(); ST.talk = { L: s[1], i: 0, n: 0 }; openTalk(); return;
     case 'black': ST.talk = { L: s[1], i: 0, n: 0, black: 1 }; openTalk(); return;
-    case 'give': calm(); ST.own[s[1]] = true; if (s[1]) own.add(['jx', 'ax', 'sx', 'lx'][s[1]]); shards += 6; saveSk(); p.bare = false; ST.card = { k: 'mask', m: s[1], t: 0 }; own2ui(); sfx('charge', 3); return;
+    case 'give': calm(); ST.own[s[1]] = true; if (s[1]) giftSk(XN[s[1]]); gainSh(4); p.bare = false; ST.card = { k: 'mask', m: s[1], t: 0 }; own2ui(); sfx('charge', 3); return;
     case 'end': stEnd(true); return next();
   }
 }
 /* ───────── 連段教學 ───────── */
 function lesson(id, init, next) {
-  const L = LESSON[id]; if (init) { ST.ls = { L, on: 0, ok: 0, log: [], q: !/變|按住/.test(L.k.join('')), idle: 0, bad: 0, n: 0 }; ST.tipT = 0; sfx('ui'); p.hp = Math.min(100, p.hp + 20); addFoe(clamp(p.x + (p.x > WORLD - 340 ? -96 : 96), 30, WORLD - 30), p.z, 'n'); const e = foes[foes.length - 1]; e.tame = 1; if (L.ward !== undefined) { putWard(e, L.ward, 6, 1); ST.wb = -99; } if (ST.own[L.m] && p.m !== L.m) { changeMask(L.m, false); if (L.m === 0) p.pm = [1, 2, 3].find(m => ST.own[m]) ?? 0; } (L.own || []).forEach(k => { if (own.has(k)) return; own.add(k); saveSk(); }); own2ui(); }
+  const L = LESSON[id]; if (init) { ST.ls = { L, on: 0, ok: 0, log: [], q: !/變|按住/.test(L.k.join('')), idle: 0, bad: 0, n: 0 }; ST.tipT = 0; sfx('ui'); p.hp = Math.min(100, p.hp + 20); addFoe(clamp(p.x + (p.x > WORLD - 340 ? -96 : 96), 30, WORLD - 30), p.z, 'n'); const e = foes[foes.length - 1]; e.tame = 1; if (L.ward !== undefined) { putWard(e, L.ward, 6, 1); ST.wb = -99; } if (ST.own[L.m] && p.m !== L.m) { changeMask(L.m, false); if (L.m === 0) p.pm = [1, 2, 3].find(m => ST.own[m]) ?? 0; } (L.own || []).forEach(k => { if (own.has(k)) return; giftSk(k); }); own2ui(); }
   const S = ST.ls; for (const e of foes) if (e.tame) { e.cool = 99; if (e.hp < e.max * .5 && !S.ok) e.hp = e.lag = e.max; } p.mp = Math.min(100, p.mp + 1);
   if (S.q && buf.J) buf.J.t = T; // 按過的攻擊會排隊，不會過期
   if (p.mv) S.idle = 0; else if (++S.idle < 100 && p.link > 0) p.link = Math.max(p.link, 3); // 按慢一點也接得上
@@ -212,8 +213,8 @@ function stHud() {
 }
 /* 章節結束／倒下 */
 function stEnd(win) {
-  sfx(win ? 'win' : 'lose'); const C = CHAP[ST.ch], last = ST.ch >= CHAP.length - 1; if (win) { scene = 'win'; shards += 25; saveSk(); if (last) { GOLD = 1; try { localStorage.setItem('pe-gold', 1); } catch (e) {} useMasks(mset); } if (!last) ST.max = Math.max(ST.max, ST.ch + 1); try { localStorage.setItem('pe-story', ST.max); } catch (e) {} }
-  setTimeout(() => { if (!ST.on) return; ST.mute = 0; setAmb(); brush($('endT'), win ? (last ? '謝謝你陪他走到這裡' : C.n + '　' + C.t) : '面具碎了', 26, innerWidth < 480 || innerHeight < 480 ? 1.34 : 2); $('endD').textContent = win ? (last ? '故事到這裡結束。四張面具都還在，想他的時候，隨時可以回來。' : '你陪他走過去了') : '沒關係，從剛剛那裡再走一次就好'; $('again').textContent = win ? (last ? '回到標題' : '下一章') : '再走一次'; $('endS').innerHTML = win ? [['最高連擊', stat.best], ['碎片', shards]].map(([a, b]) => `<div><b>${b}</b>${a}</div>`).join('') : ''; $('endM').innerHTML = ''; scEnd(win); $('end').hidden = false; }, win ? 700 : 1300);
+  sfx(win ? 'win' : 'lose'); const C = CHAP[ST.ch], last = ST.ch >= CHAP.length - 1; if (win) { scene = 'win'; gainSh(8); if (last) { GOLD = 1; try { localStorage.setItem('pe-gold', 1); } catch (e) {} useMasks(mset); } if (!last) ST.max = Math.max(ST.max, ST.ch + 1); try { localStorage.setItem('pe-story', ST.max); } catch (e) {} }
+  setTimeout(() => { if (!ST.on) return; ST.mute = 0; setAmb(); brush($('endT'), win ? (last ? '謝謝你陪他走到這裡' : C.n + '　' + C.t) : '面具碎了', 26, innerWidth < 480 || innerHeight < 480 ? 1.34 : 2); $('endD').textContent = win ? (last ? '故事到這裡結束。四張面具都還在，想他的時候，隨時可以回來。' : '你陪他走過去了') : '沒關係，從剛剛那裡再走一次就好'; $('again').textContent = win ? (last ? '回到標題' : '下一章') : '再走一次'; $('endS').innerHTML = win ? [['最高連擊', stat.best], ['碎片', '+' + gGot]].map(([a, b]) => `<div><b>${b}</b>${a}</div>`).join('') : ''; $('endM').innerHTML = ''; scEnd(win); treeTxt(); $('end').hidden = false; }, win ? 700 : 1300);
 }
 function stAgain() { if (scene === 'over') return goStory(ST.ch, ST.ck); if (ST.ch >= CHAP.length - 1) return toTitle(); goStory(ST.ch + 1); }
 function toTitle() { ST.on = false; ST.talk = ST.card = ST.ls = null; npcs = []; own2ui(); document.body.classList.remove('play', 'train', 'talk', 'blk'); $('dlg').hidden = true; $('end').hidden = true; panel(false); useStage(0); scene = 'title'; p = null; setup('title'); p.x = 560; p.z = 188; cam = p.x - W / 2; $('title').hidden = false; titleTxt(); setAmb(); }

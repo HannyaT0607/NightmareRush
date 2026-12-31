@@ -24,3 +24,5 @@ addEventListener('keydown', e => { // 等玩家按新的鍵；Esc 取消；鍵�
   for (const q in BIND) if (q !== k && BIND[q] === c) BIND[q] = BIND[k]; BIND[k] = c; askKey = null; releaseAll(); saveBinds();
 }, true);
 bindAll();
+/* 從頭開始：要按兩次才算數 */
+{ let arm = 0; const b = $('bWipe'); b.onclick = () => { if (!arm) { arm = setTimeout(() => { arm = 0; b.textContent = '從頭開始'; }, 3500); b.textContent = '再按一次就會清除'; return; } clearTimeout(arm); arm = 0; b.textContent = '從頭開始'; own.clear(); paid.clear(); shards = 6; GL = {}; gR = gF = gGot = 0; saveSk(); ST.max = 0; try { localStorage.setItem('pe-story', 0); } catch (e) {} toTitle(); }; }
