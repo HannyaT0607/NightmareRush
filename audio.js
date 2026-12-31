@@ -145,13 +145,23 @@ function mixer(ctx, vol) {
 }
 const vol = { fx: .9, amb: .5, mus: .32, v: 2 }; try { const o = JSON.parse(localStorage.getItem('yuye-vol') || 'null'); if (o) { vol.fx = clamp(+o.fx, 0, 1) || 0; vol.amb = clamp(+o.amb, 0, 1) || 0; if (o.mus !== undefined && (o.v === 2 || Math.abs(o.mus - .6) > .001)) vol.mus = clamp(+o.mus, 0, 1) || 0; } } catch (e) {}
 let AC = null, MX = null, lastAt = {}, sndLog = null, sndClock = 0, farT = 900;
+let acOld = 0; const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1;
+/* iPhone 切去別的 App 再回來，舊的音訊常常說自己還活著卻沒有聲音，也叫不醒，只能丟掉重開。解碼好的音樂可以留著用 */
+function acDrop() {
+  const o = AC; AC = null; MX = null; lastAt = {}; for (const k in MUS) { const M = MUS[k]; M.src = M.g = M.src2 = M.g2 = null; M.off = 0; M.fi = -1; if (!M.buf) M.ld = 0; } musSoft = 0; try { o && o.close().catch(() => {}); } catch (e) {}
+}
+function acBack() { // 回到畫面上：先試著叫醒；iPhone，或過一下時間還是沒在走，就等玩家碰畫面時重建
+  if (!AC || document.hidden) return; const c = AC; try { c.resume().catch(() => {}); } catch (e) {} if (IOS) { acOld = 1; return; }
+  const t = c.currentTime; setTimeout(() => { if (AC === c && !document.hidden && (c.state !== 'running' || c.currentTime - t < .05)) acOld = 1; }, 700);
+}
 function audio() {
+  if (acOld) { acOld = 0; acDrop(); } // 切出去再回來：第一次碰畫面時整個重建
   if (AC) { if (AC.state !== 'running' && !document.hidden) AC.resume().catch(() => {}); return; }
   try { AC = new (window.AudioContext || window.webkitAudioContext)(); MX = mixer(AC, vol); setSnd(); MX.rain(); MX.warm(); AC.resume && AC.resume().catch(() => {}); } catch (e) { AC = null; MX = null; }
 }
 const setSnd = () => { if (MX) { MX.master.gain.value = opt.snd ? .8 : 0; MX.fx.gain.value = vol.fx; if (typeof setAmb === 'function') setAmb(); if (typeof setMus === 'function') setMus(); } try { localStorage.setItem('yuye-vol', JSON.stringify(vol)); } catch (e) {} };
 for (const ev of ['touchend', 'click', 'keydown']) addEventListener(ev, () => { if (AC) audio(); }, true); // iOS 要在放開手指時才准發聲
-document.addEventListener('visibilitychange', () => { if (AC) document.hidden ? AC.suspend() : AC.resume(); });
+document.addEventListener('visibilitychange', () => { if (!AC) return; if (document.hidden) { try { AC.suspend().catch(() => {}); } catch (e) {} } else acBack(); }); addEventListener('pageshow', e => { if (e.persisted) acBack(); });
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#panel button,#tree button,#title button,#end button,#top button'); if (b) { audio(); sfx('ui'); } });
 function sfx(n, a, x) { // n 事件名、a 參數、x 世界座標（決定左右聲道）
   if (scene === 'title' && !/^(ui|learn|no)$/.test(n)) return; const id = MAPS[n] ? MAPS[n](a) : n; if (!SND[id]) return; const now = sndLog ? sndClock : AC ? AC.currentTime : 0; if (!sndLog && !(MX && opt.snd)) return;

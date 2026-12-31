@@ -240,6 +240,12 @@ addEventListener('keydown', e => {
   if (scene === 'title') { if (k === 'J' && !paused && $('chap').hidden) goStory(ST.max); return; } if (paused) return; e.preventDefault(); if (!e.repeat) user(k);
 });
 addEventListener('keyup', e => { const k = KEY[e.code]; if (k && !demo) release(k); }); addEventListener('blur', releaseAll); document.addEventListener('visibilitychange', releaseAll);
+/* 手機連點不要放大：iPhone 不理會 viewport 的禁止縮放，只能把預設動作擋掉 */
+{ let last = 0; const NP = { passive: false, capture: true }, el = e => e.target.closest ? e.target : document.body;
+  document.addEventListener('touchstart', e => { if (el(e).closest('#pad') || e.touches.length > 1) e.preventDefault(); }, NP);
+  document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, NP);
+  document.addEventListener('touchend', e => { const t = el(e), n = e.timeStamp, fast = n - last < 360; last = n; if (!fast || !e.cancelable || t.closest('#pad,input')) return; e.preventDefault(); const b = t.closest('button,a,[onclick],[data-n]') || t; if (b.click) b.click(); }, NP); // 第二下照樣算點擊，只是不放大
+  for (const ev of ['gesturestart', 'gesturechange', 'dblclick']) document.addEventListener(ev, e => e.preventDefault(), NP); }
 addEventListener('contextmenu', e => { if (!e.target.closest('#panel')) e.preventDefault(); });
 if (matchMedia('(pointer:coarse)').matches) document.body.classList.add('touch');
 addEventListener('pointerdown', e => { if (e.pointerType === 'touch') { document.body.classList.add('touch'); fit(); } });

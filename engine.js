@@ -175,7 +175,8 @@ function pickMv(c, g) { // 這一下該接哪一招
     if (c === 'd' && !p.adN) { p.adN = 1; p.cd = 'd'; return C.ad; } if (c === 'u' && !p.auN) { p.auN = 1; p.cd = 'u'; return C.au; } if (p.ca >= C.air.length) return null;
     if (c === 'f' && p.afN !== 1) { p.afN = 1; p.ca = (p.ca || 0) + 1; p.cd = 'f'; return C.af; } p.cd = 'n'; return C.air[(p.ca = (p.ca || 0) + 1) - 1];
   }
-  if (p.run && !p.mv) { p.cs = 1; p.fin = false; p.chd = 0; p.cd = 'f'; return KIT[p.m].run; }
+  if (p.run && !p.mv && !ST.ls && !near(54, true)) { // 旁邊有人就照一般連段出招：手機搖桿推到底也算跑
+    p.cs = 1; p.fin = false; p.chd = 0; p.cd = 'f'; return KIT[p.m].run; }
   const near_ = p.hit > 0 || T - (p.lastHT ?? -99) < (ST.ls ? 120 : 44);
   if (p.fin) { if (near_ && (p.chd || 0) < 1) { p.chd = (p.chd || 0) + 1; p.cd = 'n'; return C.c; } if (p.mv) return null; resetCh(); }
   const L = C[c], i = Math.min(p.cs || 0, L.length - 1); p.cs = i + 1; p.fin = p.cs >= L.length; p.cd = c; return L[i];

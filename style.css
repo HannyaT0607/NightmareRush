@@ -189,3 +189,4 @@ body:not(.dbg) :is(#cAll,#tAll,#pBoss1,#pBoss2,label:has(#o-log),label:has(#o-sl
 @media(min-width:761px) and (min-height:481px){#end{gap:12px;flex-flow:row wrap;align-content:safe center}#endT,#endD,#endS{flex-basis:100%;justify-content:center;text-align:center}#endT{flex:none;margin:0 25vw}#endP{flex:none;margin:0 calc(50% - 200px)}}
 @media(max-height:480px){#end{gap:7px!important;align-content:safe center!important}#endP dl{gap:0 26px}#end .big{min-height:40px;height:40px}}
 @media(max-width:760px) and (orientation:portrait){#endP{width:92vw}#endP dl{grid-template-columns:auto auto;gap:2px 14px}}
+*{touch-action:manipulation}html,body,#stage,#pad,#pad *{touch-action:none}#panel,#tree,#chap,#panel *,#tree *,#chap *{touch-action:pan-y}#panel input[type=range]{touch-action:none}html{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}

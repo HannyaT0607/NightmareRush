@@ -15,7 +15,7 @@ const byAtk = m => g => g.m === m && !g.tr && !g.tech, byDrv = m => g => g.m ===
 const LESSON = {
   four: { n: '原地連段', h: '手先離開方向，只按「攻」就好', d: '先不要推方向，連按四下「攻」', m: 0, k: ['攻', '攻', '攻', '攻'], need: [['刺拳', 1], ['直拳', 2], ['鉤拳', 3], ['笑門踢', 4]] },
   cfin: { n: '用「技」收尾', fin: '笑個不停', d: '先打三下，再按「技」。打越多下才按，出來的招越強', h: '打到第三下再按「技」，太早按只會出小招', m: 0, k: ['攻', '攻', '攻', '技'], need: [['刺拳', 1], ['直拳', 2], ['鉤拳', 3], ['笑個不停', 4]] },
-  lift: { n: '把人打上天', h: '先往上推住不放，再按「攻」', d: '搖桿往上推住，一直按「攻」，飛起來以後也繼續按', dk: '按住上，一直按「攻」，飛起來以後也繼續按', m: 0, k: ['↑攻', '↑攻', '↑攻', '攻', '攻'], need: [['挑肘', 1], ['頂膝', 2], ['沖天踢', 3], [/^空/, 4], [/^空|落日/, 5]] },
+  lift: { n: '把人打上天', h: '先往上推住不放，再按「攻」', d: '搖桿往上推住，一直按「攻」，飛起來以後也繼續按', dk: '按住上，一直按「攻」，飛起來以後也繼續按', m: 0, k: ['↑攻', '↑攻', '↑攻', '攻'], need: [['挑肘', 1], ['頂膝', 2], ['沖天踢', 3], [/^空|落日|追打/, 4]] },
   tech: { n: '打飛再追擊', h: '往敵人那邊推住不放，再按「攻」', d: '往敵人的方向推住，按三下「攻」，把人打飛以後再按一下', m: 0, face: 1, k: ['→攻', '→攻', '→攻', '攻'], need: [['墊步肘', 1], ['三連直拳', 2], ['推心掌', 3], ['追打', 4]] },
   rise: { n: '中途換方向', d: '先往前打兩下，第三下改成往上推', m: 0, face: 1, own: ['jm0'], k: ['→攻', '→攻', '↑攻'], need: [['墊步肘', 1], ['三連直拳', 2], ['沖天踢', 3]] },
   laugh: { n: '拉過來甩出去', h: '往敵人的反方向推住不放，再按「攻」', d: '往敵人的反方向推住，一直按「攻」', m: 0, face: 1, own: ['jm1'], k: ['←攻', '←攻', '←攻'], need: [['回身肘', 1], ['勾到身邊', 2], ['甩到身後', 3]] },
@@ -165,6 +165,8 @@ function lesson(id, init, next) {
   if (S.q && buf.J) buf.J.t = T; // 按過的攻擊會排隊，不會過期
   if (p.mv) S.idle = 0; else if (++S.idle < 100 && p.link > 0) p.link = Math.max(p.link, 3); // 按慢一點也接得上
   { const e = foes.find(q => q.tame && q.hp > 0), dx = e ? e.x - p.x : 0, far = Math.abs(dx) - 30; if (e && p.mv && !p.mv.tr && p.y <= 0 && !p.hit && p.t < 9 && far > 0 && far < 130) { p.x += Math.sign(dx) * Math.min(far / 2.5, 9); p.z += clamp(e.z - p.z, -4, 4); } } // 站太遠會自己往前踏一步
+  { const e = foes.find(q => q.tame && q.hp > 0); p.run = 0; if (e && !p.mv && p.y <= 0 && e.y <= 4 && Math.abs(e.z - p.z) < 24) { const d = p.x - e.x, s = d < 0 ? -1 : d > 0 ? 1 : -p.dir; if (Math.abs(d) < 26) p.x = clamp(p.x + s * Math.min(3, 26 - Math.abs(d)), 20, WORLD - 20); } // 一直推著方向也不會走過頭
+    if (e && L.fin === '擊落' && e.y > 10 && e.vy < 0) e.flo = 2; } // 教接力時讓他慢慢掉，來得及換面
   if (!S.ok && L.ward !== undefined) { const e = foes.find(q => q.tame); S.on = p.m === L.ward ? e && e.wh < 4 ? 2 : 1 : 0; if (ST.wb > 0) { S.ok = 1; sfx('learn'); } }
   else if (!S.ok) { let c = 0, i = 0, bad = 0; for (const g of S.log) { const w = L.need[i]; if (w && (typeof w[0] === 'function' ? w[0](g) : w[0].test ? w[0].test(g.n) : w[0] === g.n)) { c = L.need[i++][1]; bad = 0; } else { bad++; if (L.need[0][0] === g.n) { i = 1; c = L.need[0][1]; } } } if (S.n !== S.log.length) { S.n = S.log.length; S.bad = bad >= 2 && L.h ? T : S.bad; } S.on = c; if (i >= L.need.length || L.fin && S.log.some(g => g.n === L.fin)) { S.ok = 1; sfx('learn'); } }
   else if (S.ok === 1 || ++S.ok > 70) { if (S.ok === 1) { S.ok = 2; return; } endLesson(next); }
