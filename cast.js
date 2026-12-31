@@ -45,7 +45,7 @@ buildCast();
 /* ───────── 新敵人 ───────── */
 Object.assign(TYPES, {
   o: { nm: '加班的人', hp: 80, sc: 1, sp: 1.05, dmg: 6, ec: 0xffd8f0e8 }, v: { nm: '酒瓶影', hp: 115, sc: 1.08, sp: .9, dmg: 9, ec: 0xff80c8f0 }, l: { nm: '親戚', hp: 85, sc: .98, sp: 1, dmg: 6, ec: 0xffd8c0f0 },
-  M: { nm: '沒有表情的人', hp: 1700, sc: 1, sp: 1.6, dmg: 8, ec: 0xffffffff, hvy: 1, boss: 1 }, Z: { nm: '曾柏諺', hp: 780, sc: 1.12, sp: 1.55, dmg: 10, ec: 0xff60c0ff, hvy: 1, boss: 1 }, A: { nm: '父親', hp: 1700, sc: 1.76, sp: 1.05, dmg: 13, ec: 0xffe8f0ff, hvy: 1, boss: 1 },
+  M: { nm: '沒有表情的人', hp: 1700, sc: 1, sp: 1.6, dmg: 8, ec: 0xffffffff, hvy: 1, boss: 1 }, Z: { nm: '吳冠誠', hp: 780, sc: 1.12, sp: 1.55, dmg: 10, ec: 0xff60c0ff, hvy: 1, boss: 1 }, A: { nm: '父親', hp: 1700, sc: 1.76, sp: 1.05, dmg: 13, ec: 0xffe8f0ff, hvy: 1, boss: 1 },
 });
 Object.assign(P, {
   fi_o: [0, 0, 8, 10, 16, 54, -10, 30, -4, -10, 14, 0, 0], fi_v: [0, 0, 14, 12, 12, 26, -26, -8, -14, -20, 18, -6, 0], fi_l: [0, 0, 2, 2, 40, 128, -24, 70, -4, -8, 12, 0, 0], fi_Z: [0, 0, 4, -8, -20, 26, -34, 20, -16, -24, 26, 0, 0], fi_A: [0, 0, 6, 10, -14, 8, -22, 10, -12, -14, 18, 2, 0],
@@ -79,8 +79,8 @@ Object.assign(FA, {
 /* 精英：有名字、有血條、會掙脫，換一套出招 */
 const ELITE = {
   late: { ty: 'o', nm: '最後下班的人', hp: 360, sc: 1.18, pk: (e, a, z, l) => a < 60 && l ? 'butt' : a < 260 && onCam(e) && (Math.random() < .6 ? 'papers' : l && 'memo') },
-  biao: { ty: 'b', nm: '收租的阿彪', hp: 530, sc: 1.3, pk: (e, a, z, l) => a < 62 && z < 20 ? (Math.random() < .6 ? 'slam' : 'slap') : a > 90 && a < 250 && l && (Math.random() < .5 ? 'charge' : 'belly') },
-  guard: { ty: 'd', nm: '糾察隊長 江敏哲', hp: 400, sc: 1.12, pk: (e, a, z, l) => foes.some(q => q !== e && q.hp > 0 && !(q.haste > 0)) && onCam(e) && a > 70 ? 'whistle' : a < 44 && l ? (Math.random() < .5 ? 'judo' : 'punch') : a < 90 && l && 'poke' },
+  biao: { ty: 'b', nm: '收租的小吉', hp: 530, sc: 1.3, pk: (e, a, z, l) => a < 62 && z < 20 ? (Math.random() < .6 ? 'slam' : 'slap') : a > 90 && a < 250 && l && (Math.random() < .5 ? 'charge' : 'belly') },
+  guard: { ty: 'd', nm: '糾察隊長 翁瑋軍', hp: 400, sc: 1.12, pk: (e, a, z, l) => foes.some(q => q !== e && q.hp > 0 && !(q.haste > 0)) && onCam(e) && a > 70 ? 'whistle' : a < 44 && l ? (Math.random() < .5 ? 'judo' : 'punch') : a < 90 && l && 'poke' },
   uncle: { ty: 'v', nm: '大伯 林國安', hp: 550, sc: 1.24, pk: (e, a, z, l) => a < 62 && l ? (Math.random() < .6 ? 'reel' : 'belly') : a > 80 && a < 250 && onCam(e) && (l && Math.random() < .5 ? 'nag' : 'plates') },
 };
 function addElite(k, x, z) { const E = ELITE[k]; addFoe(x, z, E.ty); const e = foes[foes.length - 1]; Object.assign(e, { nm: E.nm, hp: E.hp, max: E.hp, lag: E.hp, sc: E.sc, pk: E.pk, elite: 1, hvy: 1, ec: 0xff50a0ff, cool: 90 }); return e; }
