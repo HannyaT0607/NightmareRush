@@ -58,7 +58,7 @@ Then open 然後開啟 <http://localhost:8000>.
 ## Credits 素材來源
 
 - **Cubic 11** font by ACh-K, free font licence ([text](licenses/Cubic11.txt)); subset included 收錄子集
-- **Yuji Syuku** font by Kinuta Font Factory, SIL Open Font License 1.1 ([text](licenses/YujiSyuku-OFL.txt)); subset included 收錄子集
+- **Yuji Syuku** font by Yuji Kataoka and Kinuta Font Factory, SIL Open Font License 1.1 ([text](licenses/YujiSyuku-OFL.txt)); subset included 收錄子集
 - Instrument samples 樂器取樣: **VSCO 2 Community Edition** and **VCSL**, Versilian Studios / Sam Gossner, CC0
 - **Battle Theme A** by cynicmusic, CC0
 - Erik Satie, *Gymnopédie No. 1*, and the Westminster chimes: public domain 公有領域
