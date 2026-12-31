@@ -361,7 +361,7 @@ function updFoe(e) {
     } else if (scene !== 'title' && !stBusy() && (ad > 190 || e.x < 60 || e.x > WORLD - 60)) { mx = ad > 190 ? Math.sign(dx) : e.x < 60 ? 1 : -1; }
     if (scene === 'train' && !on && combo.t <= 0) e.hp = Math.min(e.max, e.hp + 2);
     { const v = e.sp * (e.slow > 0 ? .4 : 1) * (e.haste > 0 ? 1.4 : 1) * (e.rage ? 1.3 : 1); e.x += mx * v; e.z += mz * v * .6; }
-    if (mx || mz) { { const o = Math.floor(e.ph / Math.PI); e.ph += .16 * e.sp; if (e.hvy && e.ty !== 'W' && Math.floor(e.ph / Math.PI) !== o) sfx('heavyStep', 0, e.x); } tg = walkPose(P['fi_' + e.ty], e.ph * (mx * e.dir < 0 ? -1 : 1), e.ty === 'f' ? 36 : 25, 3, 6); r = .5; } else { tg = P['fi_' + e.ty].slice(); const q = Math.sin(T * .07 + e.id); tg[2] += q * 1.6; tg[3] -= q * 2; tg[4] += q * 2.5; tg[5] += q * 3; tg[1] += e.ty === 'f' ? Math.abs(Math.sin(T * .12 + e.id)) * 2.4 : 0; }
+    if (mx || mz) { { const o = Math.floor(e.ph / Math.PI); e.ph += .16 * e.sp; if (e.hvy && e.ty !== 'W' && Math.floor(e.ph / Math.PI) !== o) sfx('heavyStep', 0, e.x); } tg = walkPose(P['fi_' + e.ty], e.ph * (mx * e.dir < 0 ? -1 : 1), e.ty === 'f' ? 36 : 25, 3, 6); r = .5; } else if (e.rise) tg = P.rage; else { tg = P['fi_' + e.ty].slice(); const q = Math.sin(T * .07 + e.id); tg[2] += q * 1.6; tg[3] -= q * 2; tg[4] += q * 2.5; tg[5] += q * 3; tg[1] += e.ty === 'f' ? Math.abs(Math.sin(T * .12 + e.id)) * 2.4 : 0; }
     if (e.sh && (mx || mz)) { tg[4] = 72; tg[5] = 130; }
   }
   e.x = clamp(e.x + e.vx, 16, WORLD - 16); e.z = clamp(e.z, 172, 258);

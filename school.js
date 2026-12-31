@@ -8,6 +8,7 @@ const SCHOOL = [['sign', 600, 172, 4], ['sign', 800, 172, 5], ['ac', 330, 172], 
   ['desk', 70, 194], ['desk', 372, 188], ['desk', 404, 198], ['desk', 880, 196], ['desk', 912, 188], ['cone', 540, 238], ['cone', 1440, 228], ['cone', 1480, 206]];
 let stage = 0; const LAY = [], STREET = LAYOUT.slice();
 function useStage(i) {
+  if (typeof RF === 'object' && i !== stage) rfSet(-1);
   stage = i; INDOOR = i > 1; if (!LAY[0]) LAY[0] = { bgMid, bgNear, bgFloor, bgIn, bgFront, ALLEY, SHOPX, LIT }; if (i && !LAY[i]) { [0, buildSchool, buildOffice, buildHome, buildClinic, () => buildOffice(1)][i](); LAY[i] = { bgMid, bgNear, bgFloor, bgIn, bgFront, ALLEY, SHOPX, LIT }; }
   ({ bgMid, bgNear, bgFloor, bgIn, bgFront, ALLEY, SHOPX, LIT } = LAY[i]); LAYOUT = [STREET, SCHOOL, OFFICE, HOME, CLINIC, OFFICE][i]; if (typeof setAmb === 'function') setAmb();
 }

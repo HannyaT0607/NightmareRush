@@ -85,11 +85,11 @@ const CHAP = [
     ['say', [['n', '牆上掛著四張面具。他一直以為，那是診所的裝飾品。'], ['dr', '那是你做的。那時候你說講不出來，我們就先動手做東西。'], ['dr', '四張都在這裡了。中間還空著一個位置，你記得是要放什麼的嗎？'], ['me', '……不記得。']]],
     ['go', 894, '看看中間的位置'], ['bye', 'dr'],
     ['say', [['n', '那裡掛著一面鏡子。鏡子裡的他，臉上什麼表情都沒有。'], ['n', '予安沒有動。鏡子裡的那個人，卻先動了。']]], ['wet', 1], ['dark', .3], ['sfx', 'thunder'], ['wear'], ['ck'],
-    ['boss', 'M'], ['say', [['M', '都可以。'], ['me', '你每次都這樣講。'], ['M', '這樣比較快啊，別人就不會一直問下去。'], ['n', '那是他自己的聲音，聽起來卻像在念別人的事。']]], ['need', 0], ['tip', '他頭上的那張面具，好像在等什麼'],
-    ['until', .75], ['say', [['n', '他笑了，嘴角抬到剛剛好的高度。予安以前常常對著鏡子練這個。'], ['M', '你看，很好用吧。'], ['me', '嗯，我知道。很多時候都是靠你撐過去的。'], ['M', '那你幹嘛還要換？'], ['me', '我沒有要換掉你。只是一直都靠你一個人，太累了。']]], ['need', 1], ['ck2'],
-    ['until', .5], ['say', [['n', '他握著拳頭，握到手在抖。'], ['M', '生氣沒有用啊，爸只會更大聲。'], ['me', '對，那時候是沒有用。'], ['me', '可是你又沒有做錯什麼。你只是，還太小了。']]], ['need', 2], ['ck2'],
-    ['until', .25], ['wet', 0], ['say', [['n', '他的臉濕了。'], ['n', '予安抬頭看了一下，天花板是乾的。'], ['M', '……哭的話，他們就贏了。'], ['me', '已經沒有人在跟你比了。'], ['me', '他們早就畢業了。']]], ['need', 3], ['ck2'],
-    ['until', .08], ['do', () => { const e = foes[0], x = e ? e.x : 800; foes = []; addNpc('him', 'M', clamp(x, 560, 1100), 196, { dir: p.x > x ? 1 : -1 }); sfx('perfect'); }], ['dark', 0],
+    ['boss', 'M'], ['say', [['M', '都可以。'], ['me', '你每次都這樣講。'], ['M', '這樣比較快啊，別人就不會一直問下去。'], ['n', '那是他自己的聲音，聽起來卻像在念別人的事。']]], ['rift', 0], ['tip', '他頭上的那張面具，好像在等什麼'],
+    ['until', .75], ['say', [['n', '他笑了，嘴角抬到剛剛好的高度。予安以前常常對著鏡子練這個。'], ['M', '你看，很好用吧。'], ['me', '嗯，我知道。很多時候都是靠你撐過去的。'], ['M', '那你幹嘛還要換？'], ['me', '我沒有要換掉你。只是一直都靠你一個人，太累了。']]], ['rift', 1], ['ck2'],
+    ['until', .5], ['say', [['n', '他握著拳頭，握到手在抖。'], ['M', '生氣沒有用啊，爸只會更大聲。'], ['me', '對，那時候是沒有用。'], ['me', '可是你又沒有做錯什麼。你只是，還太小了。']]], ['rift', 2], ['ck2'],
+    ['until', .25], ['wet', 0], ['say', [['n', '他的臉濕了。'], ['n', '予安抬頭看了一下，天花板是乾的。'], ['M', '……哭的話，他們就贏了。'], ['me', '已經沒有人在跟你比了。'], ['me', '他們早就畢業了。']]], ['rift', 3], ['ck2'],
+    ['until', .08], ['do', () => { const e = foes[0], x = e ? e.x : 800; rfEnd(x); foes = []; addNpc('him', 'M', clamp(x, 560, 1100), 196, { dir: p.x > x ? 1 : -1 }); sfx('perfect'); }], ['dark', 0],
     ['say', [['M', '阿嬤的風車，後來被丟掉了。'], ['me', '沒有，我有收起來。'], ['me', '就在床底下，我剛剛才看到。'], ['n', '他愣了一下，笑了出來。聲音很小，還有點破音。'], ['M', '你不會討厭我嗎？'], ['me', '不會啊。那幾年都是你在撐。'], ['M', '那我現在要去哪裡？'], ['me', '哪裡都不用去。你先坐下來，休息一下。']]],
     ['mus', 'after'], ['bye', 'him'], ['go', 700, '回到椅子那邊'], ['look', 2], ['npc', 'him', 'M', 662, 145, { fade: 1, pose: 'n_sit', dir: 1 }], ['npc', 'dr', 'wen', 772, 188, { fade: 1 }], ['do', () => { ST.gold = .001; sfx('learn'); }], ['wait', 70],
     ['say', [['n', '他在沙發上坐下來，整個人往後一靠。'], ['n', '予安這才想到，自己來了十二次，每次都只坐椅子的前面一點點。'], ['n', '牆上那四張面具，裂開的地方多了一條金色的線。'], ['me', '那裡本來就裂掉了嗎？'], ['dr', '一直都有啊，你今天才看到。'], ['dr', '那現在呢，大概幾分？'], ['me', '七分。'], ['me', '滿不舒服的。可是我大概知道是哪裡不舒服。'], ['dr', '那你知道自己現在是什麼表情嗎？'], ['me', '應該……很醜吧。'], ['dr', '鼻子紅紅的。'], ['dr', '下禮拜一樣這個時間？'], ['me', '好。'], ['me', '……可以早一個小時嗎？我那天下午想請假，要去一個地方。'], ['dr', '可以啊。'], ['n', '這是他第一次，自己開口說要改時間。']]],
@@ -117,7 +117,7 @@ function goStory(ch, ck) {
   gR = ck ? ck.gr || 0 : 0; if (!ck) gGot = 0;
   { const f = ck ? SC.fall + 1 : 0, h = SC.hurt; SC = ck && ck.sc ? cpSc(ck.sc) : newSc(); SC.fall = f; if (f) SC.hurt = Math.max(h, 4); }
   const C = CHAP[ch], k = ck || { i: 0, own: [0, 1, 2, 3].map(m => C.own.includes(m)), bare: !!C.bare, x: C.x, dark: 0, m: 0, npcs: [] };
-  useStage(C.stage); scene = 'battle'; p = null; npcs = []; setup('battle'); Object.assign(ST, { on: true, ch, i: k.i, own: k.own.slice(), talk: null, card: null, dark: k.dark, goal: null, tip: null, tipT: 0, fx: undefined, nag: k.nag || 0, wait: 0, ck: k, sw: null, until: null, gold: 0, wet: k.wet || 0, rn: 0, ls: null, mus: undefined, wb: -99 });
+  useStage(C.stage); scene = 'battle'; p = null; npcs = []; setup('battle'); rfSet(k.rf ?? -1); if (ch === CHAP.length - 1) rfPrep(); Object.assign(ST, { on: true, ch, i: k.i, own: k.own.slice(), talk: null, card: null, dark: k.dark, goal: null, tip: null, tipT: 0, fx: undefined, nag: k.nag || 0, wait: 0, ck: k, sw: null, until: null, gold: 0, wet: k.wet || 0, rn: 0, ls: null, mus: undefined, wb: -99 });
   p.m = k.m; p.pm = [0, 1, 2, 3].find(m => m !== p.m && ST.own[m]) ?? p.m; p.bare = k.bare; p.x = k.x; p.z = 212; p.cur = P[p.bare ? 'bare' : 'idle' + p.m].slice(); cam = clamp(p.x - W / 2, 0, WORLD - W); for (const n of k.npcs) addNpc(...n); if (k.foes) { k.foes.forEach(q => { stSpawn(q.ty, q.ek); const e = foes[foes.length - 1]; e.max = q.max; e.hp = e.lag = q.hp; e.sc = q.sc; e.ph3 = q.ph3; e.rage = q.rage; e.need = q.need; e.x = clamp(p.x + 150, 40, WORLD - 40); }); }
   own2ui(); if (ck) { ST.card = null; } else ST.card = { k: 'chap', a: C.n, b: C.t, t: 0 }; setAmb();
 }
@@ -130,7 +130,7 @@ function calm() { // 打到一半要講話：兩邊都收手
   p.mv = null; p.chg = false; if (p.st !== 'free') p.st = 'free'; p.vx = 0; p.run = 0; p.y = Math.min(p.y, 40); shots = shots.filter(s => 0); bots = []; marks = []; queue = []; slowT = 0; p.inv = Math.max(p.inv, 40); for (const e of foes) { if (e.st === 'dead') continue; e.st = 'idle'; e.t = 0; e.y = 0; e.vx = e.vy = 0; e.cool = 80; e.stop = 0; e.mis = null; e.pull = null; e.at = ''; e.cur[12] = 0; }
 }
 function stTick() {
-  updNpcs(); foes.forEach(eliteFx); if (ST.talk) { p.z += (Math.min(p.z, 198) - p.z) * .14; for (const e of foes) e.z += (Math.min(e.z, e.ty === 'W' ? 200 : 194) - e.z) * .14; } if (ST.tipT > 0) ST.tipT--; if (ST.talk || ST.card || scene !== 'battle') return; const C = CHAP[ST.ch], s = C.steps[ST.i]; if (!s) return; const next = () => { ST.i++; ST.sw = null; }, init = ST.sw !== ST.i; ST.sw = ST.i;
+  rfTick(); updNpcs(); foes.forEach(eliteFx); if (ST.talk) { p.z += (Math.min(p.z, 198) - p.z) * .14; for (const e of foes) e.z += (Math.min(e.z, e.ty === 'W' ? 200 : 194) - e.z) * .14; } if (ST.tipT > 0) ST.tipT--; if (ST.talk || ST.card || scene !== 'battle') return; const C = CHAP[ST.ch], s = C.steps[ST.i]; if (!s) return; const next = () => { ST.i++; ST.sw = null; }, init = ST.sw !== ST.i; ST.sw = ST.i;
   if (ST.nag && T % 210 === 0) { const n = npcs.find(q => q.ty === 'mom'), L = ['忍一下', '不要回嘴', '他今天比較累']; if (n) { bots.push({ k: 'nag', s: L[T / 210 % 3], x: n.x, y: 40, z: n.z, vx: Math.sign(p.x - n.x) * 2.1, vy: 0, vz: clamp((p.z - n.z) / 90, -.5, .5), t: -60, dir: 1 }); } }
   switch (s[0]) {
     case 'npc': npcs = npcs.filter(n => n.id !== s[1]); addNpc(...s.slice(1)); return next();
@@ -140,6 +140,8 @@ function stTick() {
     case 'do': s[1](); return next();
     case 'wet': ST.wet = s[1]; setAmb(); return next();
     case 'need': if (s[1]) p.hp = Math.min(100, p.hp + 30); foes.forEach(e => { if (e.ty === 'M') { e.need = s[1]; e.cool = 50; } }); return next();
+    case 'rift': { const e = foes.find(q => q.ty === 'M'); if (init) { ST.wait = 0; calm(); rfGo(s[1], e ? e.x : p.x); if (e) e.need = s[1]; if (s[1]) p.hp = Math.min(100, p.hp + 30); } // 場地碎掉，換一種情緒
+      ST.wait++; p.inv = Math.max(p.inv, 20); if (e) { e.cool = 60; e.inv = 6; e.big = s[1] ? 70 : 240; e.rise = 1; e.y = Math.sin(Math.min(1, ST.wait / RT.end) * Math.PI) * 30; e.vy = 0; } if (ST.wait >= RT.end) { if (e) { e.y = 0; e.rise = 0; } next(); } return; }
     case 'look': p.bare = s[1]; own2ui(); return next();
     case 'wear': p.bare = false; own2ui(); changeMask(0, false); p.pm = 1; return next();
     case 'scene': useStage(s[1]); foes = []; npcs = []; fx = []; setupProps(); p.x = s[2]; p.dir = 1; p.run = 0; cam = 0; ST.card = { k: 'chap', a: s[3], b: s[4], t: 0 }; return next();
@@ -150,7 +152,7 @@ function stTick() {
     case 'learn': return lesson(s[1], init, next);
     case 'quiet': ST.mute = 1; setAmb(); return next();
     case 'wait': if (init) ST.wait = s[1]; if (--ST.wait <= 0) next(); return;
-    case 'ck': case 'ck2': ST.dl = 0; ST.ck = { sc: cpSc(SC), gr: gR, i: ST.i + 1, own: ST.own.slice(), bare: p.bare, x: p.x, dark: ST.dark, m: p.m, nag: ST.nag, npcs: npcs.filter(n => !n.bye).map(n => [n.id, n.ty, n.x, n.z, { dir: n.dir, pose: n.pose, sc: n.sc }]), foes: s[0] === 'ck2' ? foes.filter(e => e.boss && e.hp > 0).map(e => ({ ty: e.ty, ek: e.ek, hp: e.hp, max: e.max, sc: e.sc, ph3: e.ph3, rage: e.rage, need: e.need })) : null, wet: ST.wet }; return next();
+    case 'ck': case 'ck2': ST.dl = 0; ST.ck = { sc: cpSc(SC), gr: gR, i: ST.i + 1, own: ST.own.slice(), bare: p.bare, x: p.x, dark: ST.dark, m: p.m, nag: ST.nag, npcs: npcs.filter(n => !n.bye).map(n => [n.id, n.ty, n.x, n.z, { dir: n.dir, pose: n.pose, sc: n.sc }]), rf: RF.m, foes: s[0] === 'ck2' ? foes.filter(e => e.boss && e.hp > 0).map(e => ({ ty: e.ty, ek: e.ek, hp: e.hp, max: e.max, sc: e.sc, ph3: e.ph3, rage: e.rage, need: e.need })) : null, wet: ST.wet }; return next();
     case 'go': if (init) { ST.goal = [s[1], s[2]]; ST.gd = Math.sign(s[1] - p.x) || 1; } if (p.y <= 0 && !p.mv && ((p.x - s[1]) * ST.gd >= 0 || Math.abs(p.x - s[1]) < 12)) { ST.goal = null; next(); } return;
     case 'wave': if (init) { sfx('wave'); p.hp = Math.min(100, p.hp + (opt.easy ? 25 : 12)); parseWave(s[1]).forEach((w, i) => { addFoe(clamp(i % 2 && cam > 60 || cam > WORLD - W - 60 ? cam - 28 - i * 14 : cam + W + 28 + i * 14, 20, WORLD - 20), rnd(184, 246), w.ty); setEm(foes[foes.length - 1], w); }); foes.forEach(e => { if (e.ty === 'l') e.nagL = ['都是一家人', '他也是為你好', '不要想太多', '你要懂事']; }); return; } if (!foes.length && ++ST.wait > 34) { ST.wait = 0; gain(1); next(); } return;
     case 'elite': p.hp = Math.min(100, p.hp + 28); { const e = stSpawn('', s[1]); if (e.ty === 'v') e.nagL = ['都是一家人', '他也是為你好', '小孩子不懂', '不要亂講']; if (s[2]) [...s[2]].forEach(ty => stSpawn(ty)); } sfx('wave'); ST.wait = 0; ST.hold = 46; return next();

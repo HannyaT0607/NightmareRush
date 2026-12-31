@@ -45,7 +45,7 @@ buildCast();
 /* ───────── 新敵人 ───────── */
 Object.assign(TYPES, {
   o: { nm: '加班的人', hp: 80, sc: 1, sp: 1.05, dmg: 6, ec: 0xffd8f0e8 }, v: { nm: '酒瓶影', hp: 115, sc: 1.08, sp: .9, dmg: 9, ec: 0xff80c8f0 }, l: { nm: '親戚', hp: 85, sc: .98, sp: 1, dmg: 6, ec: 0xffd8c0f0 },
-  M: { nm: '沒有表情的人', hp: 1000, sc: 1, sp: 1.6, dmg: 8, ec: 0xffffffff, hvy: 1, boss: 1 }, Z: { nm: '曾柏諺', hp: 780, sc: 1.12, sp: 1.55, dmg: 10, ec: 0xff60c0ff, hvy: 1, boss: 1 }, A: { nm: '父親', hp: 1700, sc: 1.76, sp: 1.05, dmg: 13, ec: 0xffe8f0ff, hvy: 1, boss: 1 },
+  M: { nm: '沒有表情的人', hp: 1700, sc: 1, sp: 1.6, dmg: 8, ec: 0xffffffff, hvy: 1, boss: 1 }, Z: { nm: '曾柏諺', hp: 780, sc: 1.12, sp: 1.55, dmg: 10, ec: 0xff60c0ff, hvy: 1, boss: 1 }, A: { nm: '父親', hp: 1700, sc: 1.76, sp: 1.05, dmg: 13, ec: 0xffe8f0ff, hvy: 1, boss: 1 },
 });
 Object.assign(P, {
   fi_o: [0, 0, 8, 10, 16, 54, -10, 30, -4, -10, 14, 0, 0], fi_v: [0, 0, 14, 12, 12, 26, -26, -8, -14, -20, 18, -6, 0], fi_l: [0, 0, 2, 2, 40, 128, -24, 70, -4, -8, 12, 0, 0], fi_Z: [0, 0, 4, -8, -20, 26, -34, 20, -16, -24, 26, 0, 0], fi_A: [0, 0, 6, 10, -14, 8, -22, 10, -12, -14, 18, 2, 0],
