@@ -52,16 +52,16 @@ function drawWard(e, X, front) { // 貼著身體的色殼＋環繞的碎片：�
   if (!front) { const w = 3 + (good ? 1 : 0); shell(e, X, Y, '#07090c', w + 1); shell(e, X, Y, bad ? '#6b7478' : good ? '#ffffff' : C.d, w); shell(e, X - 1, Y - 1, bad ? '#aab2b4' : good ? '#ffffff' : C.c, w - 1); }
   else { cx.globalAlpha = good ? .75 : bad ? .3 : .3 + Math.sin(T * .09 + e.id) * .06; blit(tint(e, bad ? '#9aa3a6' : good ? '#ffffff' : C.c), X, Y, e.dir); cx.globalAlpha = 1; }
   for (let i = 0; i < e.wh; i++) { const a = T * .035 + i / e.wm * TAU + e.id, back = Math.sin(a) < 0; if (back === front) continue; const k = i + e.id; plate_(X + Math.cos(a) * 25 * s * up, Y - 27 * s + Math.sin(a) * 6 + ((i * 5) % 3 - 1) * 9 * s, k, bad ? { l: '#c9ced0', c: '#8d989a', d: '#5b6467' } : C, .55 + Math.abs(Math.sin(a)) * .45, good); }
-  if (front && (e.st !== 'atk' || e.t >= e.wind)) { const Y0 = Y - 60 * s - 9 + Math.round(Math.sin(T * .08) * 1.5); cx.globalAlpha = on || T % 50 < 34 ? 1 : .6; const z = 1 + .9 * clamp(1 - (T - (e.dull ?? -99)) / 20, 0, 1); cx.drawImage(NOH[e.ward], Math.round(X - 10 * z), Math.round(Y0 - 11 * z), Math.round(20 * z), Math.round(22 * z)); cx.globalAlpha = 1; }
+  if (front && (e.st !== 'atk' || e.t >= e.wind)) { const Y0 = Y - 60 * s - 9 + Math.round(Math.sin(T * .08) * 1.5); cx.globalAlpha = on || T % 50 < 34 ? 1 : .6; const z = 1 + .5 * clamp(1 - (T - (e.dull ?? -99)) / 20, 0, 1); cx.drawImage(NOH[e.ward], Math.round(X - 10 * z), Math.round(Y0 - 11 * z), Math.round(20 * z), Math.round(22 * z)); cx.globalAlpha = 1; }
 }
 function drawDizzy(e, X) { if (!(e.dz > 0) || !e.J || e.st === 'dead') return; const h = e.J.head; for (let i = 0; i < 4; i++) { const a = T * .1 + i * TAU / 4, x = X + h[0] * e.dir + Math.cos(a) * 14, y = SY(e) - h[1] - 13 + Math.sin(a) * 4; pr(x - 1, y - 1, 5, 5, '#07090c'); pr(x + 1, y, 1, 3, '#ffe9a0'); pr(x, y + 1, 3, 1, '#ffe9a0'); } }
 function wardPips(q, x, y) { if (!(q.wh > 0)) return; const w = q.wm * 7 - 2, x0 = Math.round(x - w / 2); for (let i = 0; i < q.wm; i++) { hr(x0 + i * 7 - 1, y - 26, 7, 6, '#0a0e12'); hr(x0 + i * 7, y - 25, 5, 4, i < q.wh ? EMO[q.ward].c : '#2b363c'); } }
 
-/* 不用文字的提示：用錯面具時，畫面邊緣泛起需要的顏色，頭上冒出那張面具和方向 */
-const CUE = { m: 0, t: -999 }, cueOn = () => T - CUE.t < 84 && T >= CUE.t && p.m !== CUE.m;
-function cue(m) { if (!cueOn() || CUE.m !== m) { CUE.t = T; CUE.m = m; } }
+/* 還沒教過護盾以前（第一章），用錯面具時頭上冒出需要的面具和方向，最多兩次；教過之後就不再提示 */
+const CUE = { m: 0, t: -999, n: 0 }, cueOn = () => T - CUE.t < 84 && T >= CUE.t && p.m !== CUE.m;
+function cue(m) { if (!ST.on || ST.ch !== 1 || CUE.n > 1 || cueOn()) return; CUE.n++; CUE.t = T; CUE.m = m; }
 function drawCue() {
-  if (!cueOn() || stBusy()) return; const u = T - CUE.t, E = EMO[CUE.m], a = Math.min(1, u / 8, (84 - u) / 20); for (let i = 0; i < 16; i++) { cx.globalAlpha = a * .3 * (1 - i / 16) ** 1.5; cx.fillStyle = E.c; cx.fillRect(i * 2, 0, 2, VH); cx.fillRect(W - 2 - i * 2, 0, 2, VH); }
+  if (!cueOn() || stBusy()) return; const u = T - CUE.t, E = EMO[CUE.m], a = Math.min(1, u / 8, (84 - u) / 20);
   const d = Object.keys(DIRM).find(k => DIRM[k] === CUE.m), [vx, vy] = { r: [1, 0], l: [-1, 0], u: [0, -1], d: [0, 1] }[d], s = Math.round(Math.abs(Math.sin(u * .13)) * 3), X = clamp(Math.round(SX(p.x)), 40, W - 40), Y = Math.max(62, Math.round(SY(p) - 80)); cx.globalAlpha = a; cx.drawImage(NOH[CUE.m], X - 11, Y - 12, 21, 24);
   const x = X + vx * (18 + s), y = Y + vy * (20 + s); for (const [o, c] of [[2, '#0a0e12'], [0, E.l]]) for (let i = 0; i < 7 + o; i++) { const h = 7 + o - i, t = i - 3 - (o >> 1); vx ? pr(x + vx * t, y - h + 1, 1, h * 2 - 1, c) : pr(x - h + 1, y + vy * t, h * 2 - 1, 1, c); } cx.globalAlpha = 1;
 }
