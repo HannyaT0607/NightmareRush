@@ -1,6 +1,7 @@
 // lang.js：語言。原文寫在各檔案裡（中文），英文放在 EN；顯示的時候才換
 // Source text is Traditional Chinese. English lives in EN and is swapped in at display time.
-let LANG = 'zh'; try { LANG = localStorage.getItem('nr-lang') || (/^zh/i.test(navigator.language || 'zh') ? 'zh' : 'en'); } catch (e) {}
+let LANG = null; try { LANG = localStorage.getItem('nr-lang'); } catch (e) {} // 存檔被瀏覽器擋掉時，照瀏覽器的語言
+if (LANG !== 'en' && LANG !== 'zh') LANG = /^zh/i.test(navigator.language || '') ? 'zh' : 'en';
 const isEN = LANG === 'en';
 const EN = {
 "……溫醫師？我今天沒有掛號耶。": "...Dr. Wen? I don't have an appointment today.",
