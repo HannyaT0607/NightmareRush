@@ -6,8 +6,8 @@ Object.assign(TYPES, {
   u: { nm: '傘伯', hp: 95, sc: 1, sp: .95, dmg: 8, ec: 0xffd8f0ff }, m: { nm: '安全帽', hp: 120, sc: 1.06, sp: 1.05, dmg: 10, ec: 0xff70a0ff },
   k: { nm: '籃球仔', hp: 75, sc: 1.02, sp: 1.35, dmg: 8, ec: 0xff60b0ff }, c: { nm: '值日生', hp: 85, sc: .96, sp: 1.15, dmg: 8, ec: 0xffc0ffe0 },
   j: { nm: '柔道社', hp: 130, sc: 1.1, sp: 1.1, dmg: 12, ec: 0xfff0f0ff }, d: { nm: '糾察', hp: 80, sc: 1, sp: 1.25, dmg: 6, ec: 0xff80e0ff },
-  H: { nm: '路人先生', hp: 460, sc: 1.2, sp: 1.1, dmg: 13, ec: 0xff50c0ff, hvy: 1, boss: 1 }, W: { nm: '路人太太', hp: 380, sc: 1.02, sp: 1.4, dmg: 10, ec: 0xffd090ff, hvy: 1, boss: 1 },
-  T: { nm: '導師', hp: 820, sc: 1.2, sp: 1.2, dmg: 13, ec: 0xffffffff, hvy: 1, boss: 1 },
+  H: { nm: '路人先生', hp: 700, sc: 1.2, sp: 1.1, dmg: 13, ec: 0xff50c0ff, hvy: 1, boss: 1 }, W: { nm: '路人太太', hp: 580, sc: 1.02, sp: 1.4, dmg: 10, ec: 0xffd090ff, hvy: 1, boss: 1 },
+  T: { nm: '導師', hp: 1450, sc: 1.2, sp: 1.2, dmg: 13, ec: 0xffffffff, hvy: 1, boss: 1 },
 }); TYPES.b.hvy = 1;
 Object.assign(P, {
   fi_u: [0, 0, 10, 8, 30, 74, -16, 6, -6, -12, 16, -2, 0], fi_m: [0, 0, 20, -6, 30, 104, -30, 60, -16, -24, 26, -4, 0], fi_k: [0, 0, 14, -4, 34, 62, -24, 40, -18, -36, 30, -8, 0],

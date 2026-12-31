@@ -3,6 +3,9 @@
 let LANG = 'zh'; try { LANG = localStorage.getItem('nr-lang') || (/^zh/i.test(navigator.language || 'zh') ? 'zh' : 'en'); } catch (e) {}
 const isEN = LANG === 'en';
 const EN = {
+"先打一下，拳頭打中的時候按住「變」往下推": "Hit first, then hold Mask and push down as the punch lands",
+"先往上推著打一下，再按住「變」往下推": "Push up and hit once, then hold Mask and push down",
+"先打一下，打中的時候按住「變」往上推": "Hit first, then hold Mask and push up as it lands",
 "撿到的碎片可以在「出招表→技能樹」學招式。第一輪學不完，先挑喜歡的": "Spend shards in Moves \u2192 Skill Tree. One playthrough won't buy everything, so start with what you like",
 "全部忘掉，拿回碎片": "Forget all, refund shards",
 "進度": "Progress",

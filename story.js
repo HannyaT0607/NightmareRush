@@ -21,12 +21,12 @@ const LESSON = {
   laugh: { n: '拉過來甩出去', h: '往敵人的反方向推住不放，再按「攻」', d: '往敵人的反方向推住，一直按「攻」', m: 0, face: 1, own: ['jm1'], k: ['←攻', '←攻', '←攻'], need: [['回身肘', 1], ['勾到身邊', 2], ['甩到身後', 3]] },
   charge: { n: '蓄力', d: '不推方向，按住「攻」不要放，等身上亮到第二段再放開', m: 1, k: ['按住攻', '放開'], need: [[/^怒拳・(二|滿)/, 2]] },
   ward: { n: '打破護盾', d: '他頭上浮著哪張面具，就換成那一張來打', m: 0, ward: 1, k: ['變↓', '攻', '攻'], need: [] },
-  turn: { n: '換面派生', d: '第二拳打中的時候，按住「變」往下推', dk: '第二拳打中的時候，按住 {M} 再按下', m: 0, own: ['ax'], k: ['攻', '攻', '變↓'], need: [['刺拳', 1], ['直拳', 2], ['笑裡藏刀', 3]] },
-  turn2: { n: '方向決定派生', d: '最後一下改成往上打，再換成怒，接出來的招就不一樣', m: 0, own: ['ax'], k: ['↑攻', '變↓'], need: [['挑肘', 1], ['火冒三丈', 2]] },
-  relay: { n: '接力', fin: '擊落', d: '怒打不上去，所以先用喜往上打三下，人飛起來再換成怒', h: '人還在空中的時候就要換成怒', m: 0, own: ['ax'], k: ['↑攻', '↑攻', '↑攻', '變↓'], need: [['挑肘', 1], ['頂膝', 2], ['沖天踢', 3], ['擊落', 4]] },
-  chain: { n: '複合情緒：苦笑', fin: '苦笑', d: '兩張面具都打過人，再按「技」，兩種情緒就會混在一起', h: '換成哀之後要先打一下，再按「技」', m: 0, own: ['jx', 'sx'], k: ['攻', '攻', '變←', '攻', '技'], need: [['刺拳', 1], ['直拳', 2], ['喜極而泣', 3], [byAtk(2), 4], ['苦笑', 5]] },
-  four4: { n: '五味雜陳', fin: '五味雜陳', d: '每換一張就打一下，四張都打過，最後按「技」', h: '每次換面之後都要打一下，情緒也要全滿', m: 0, own: ['ax', 'sx', 'lx'], k: ['攻', '變↓', '攻', '變←', '攻', '變↑', '攻', '技'], need: [['刺拳', 1], ['笑裡藏刀', 2], [byAtk(1), 3], [byDrv(2), 4], [byAtk(2), 5], [byDrv(3), 6], [byAtk(3), 7], ['五味雜陳', 8]] },
-  sky: { n: '換樂上天', d: '換成樂會跟著一起飛起來，到了空中再繼續打', m: 0, own: ['lx'], k: ['攻', '攻', '變↑', '攻', '攻'], need: [['刺拳', 1], ['直拳', 2], ['手舞足蹈', 3], [/反爪|空爪/, 4], [/陀螺|反爪/, 5]] },
+  turn: { n: '換面派生', h: '先打一下，拳頭打中的時候按住「變」往下推', d: '第二拳打中的時候，按住「變」往下推', dk: '第二拳打中的時候，按住 {M} 再按下', m: 0, own: ['ax'], k: ['攻', '攻', '變↓'], need: [[byAtk(0), 1], [byAtk(0), 2], [byDrv(1), 3]] },
+  turn2: { n: '方向決定派生', h: '先往上推著打一下，再按住「變」往下推', d: '最後一下改成往上打，再換成怒，接出來的招就不一樣', m: 0, own: ['ax'], k: ['↑攻', '變↓'], need: [[/挑肘|頂膝|沖天踢/, 1], ['火冒三丈', 2]] },
+  relay: { n: '接力', fin: '擊落', d: '怒打不上去，所以先用喜往上打三下，人飛起來再換成怒', h: '人還在空中的時候就要換成怒', m: 0, own: ['ax'], k: ['↑攻', '↑攻', '↑攻', '變↓'], need: [[/挑肘|頂膝/, 1], [/頂膝|沖天踢/, 2], ['沖天踢', 3], ['擊落', 4]] },
+  chain: { n: '複合情緒：苦笑', fin: '苦笑', neu: 1, d: '兩張面具都打過人，再按「技」，兩種情緒就會混在一起', h: '換成哀之後要先打一下，再按「技」', m: 0, own: ['jx', 'sx'], k: ['攻', '攻', '變←', '攻', '技'], need: [[byAtk(0), 1], [byAtk(0), 2], [byDrv(2), 3], [byAtk(2), 4], ['苦笑', 5]] },
+  four4: { n: '五味雜陳', fin: '五味雜陳', neu: 1, d: '每換一張就打一下，四張都打過，最後按「技」', h: '每次換面之後都要打一下，情緒也要全滿', m: 0, own: ['ax', 'sx', 'lx'], k: ['攻', '變↓', '攻', '變←', '攻', '變↑', '攻', '技'], need: [[byAtk(0), 1], [byDrv(1), 2], [byAtk(1), 3], [byDrv(2), 4], [byAtk(2), 5], [byDrv(3), 6], [byAtk(3), 7], ['五味雜陳', 8]] },
+  sky: { n: '換樂上天', h: '先打一下，打中的時候按住「變」往上推', d: '換成樂會跟著一起飛起來，到了空中再繼續打', m: 0, own: ['lx'], k: ['攻', '攻', '變↑', '攻', '攻'], need: [[byAtk(0), 1], [byAtk(0), 2], [byDrv(3), 3], [byAtk(3), 4], [byAtk(3), 5]] },
 };
 const CHAP = [
   { n: '序章', t: '沒有意見', stage: 2, x: 180, own: [], bare: 1, dry: 1, steps: [
@@ -161,13 +161,14 @@ function stTick() {
 }
 /* ───────── 連段教學 ───────── */
 function lesson(id, init, next) {
-  const L = LESSON[id]; if (init) { ST.ls = { L, on: 0, ok: 0, log: [], q: !/變|按住/.test(L.k.join('')), idle: 0, bad: 0, n: 0 }; ST.tipT = 0; sfx('ui'); p.hp = Math.min(100, p.hp + 20); addFoe(clamp(p.x + (p.x > WORLD - 340 ? -96 : 96), 30, WORLD - 30), p.z, 'n'); const e = foes[foes.length - 1]; e.tame = 1; if (L.ward !== undefined) { putWard(e, L.ward, 6, 1); ST.wb = -99; } if (ST.own[L.m] && p.m !== L.m) { changeMask(L.m, false); if (L.m === 0) p.pm = [1, 2, 3].find(m => ST.own[m]) ?? 0; } (L.own || []).forEach(k => { if (own.has(k)) return; giftSk(k); }); own2ui(); }
-  const S = ST.ls; for (const e of foes) if (e.tame) { e.cool = 99; if (e.hp < e.max * .5 && !S.ok) e.hp = e.lag = e.max; } p.mp = Math.min(100, p.mp + 1);
-  if (S.q && buf.J) buf.J.t = T; // 按過的攻擊會排隊，不會過期
+  const L = LESSON[id]; if (init) { ST.ls = { L, on: 0, ok: 0, log: [], q: !/按住/.test(L.k.join('')), fifo: [], idle: 0, bad: 0, n: 0 }; ST.tipT = 0; sfx('ui'); p.hp = Math.min(100, p.hp + 20); addFoe(clamp(p.x + (p.x > WORLD - 340 ? -96 : 96), 30, WORLD - 30), p.z, 'n'); const e = foes[foes.length - 1]; e.tame = 1; if (L.ward !== undefined) { putWard(e, L.ward, 6, 1); ST.wb = -99; } if (ST.own[L.m] && p.m !== L.m) { changeMask(L.m, false); if (L.m === 0) p.pm = [1, 2, 3].find(m => ST.own[m]) ?? 0; } (L.own || []).forEach(k => { if (own.has(k)) return; giftSk(k); }); own2ui(); }
+  const S = ST.ls; for (const e of foes) if (e.tame) { e.cool = 99; if (e.hp < e.max * .5 && !S.ok) e.hp = e.lag = e.max; } p.mp = 100;
+  if (S.q && !S.ok) { if (buf.J) buf.J.t = T; if (buf.M) buf.M.t = T; if (!buf.J && !buf.M && S.fifo.length) { const [k, q] = S.fifo.shift(); q.t = T; buf[k] = q; } }
   if (p.mv) S.idle = 0; else if (++S.idle < 100 && p.link > 0) p.link = Math.max(p.link, 3); // 按慢一點也接得上
+  if (!S.ok && S.idle > 130 && p.m !== L.m && L.own && ST.own[L.m]) { changeMask(L.m, false); S.log = []; S.n = 0; S.fifo = []; S.idle = 0; S.bad = T; } // 沒接成就換回原本的面具，重來一次
   { const e = foes.find(q => q.tame && q.hp > 0), dx = e ? e.x - p.x : 0, far = Math.abs(dx) - 30; if (e && p.mv && !p.mv.tr && p.y <= 0 && !p.hit && p.t < 9 && far > 0 && far < 130) { p.x += Math.sign(dx) * Math.min(far / 2.5, 9); p.z += clamp(e.z - p.z, -4, 4); } } // 站太遠會自己往前踏一步
   { const e = foes.find(q => q.tame && q.hp > 0); p.run = 0; if (e && !p.mv && p.y <= 0 && e.y <= 4 && Math.abs(e.z - p.z) < 24) { const d = p.x - e.x, s = d < 0 ? -1 : d > 0 ? 1 : -p.dir; if (Math.abs(d) < 26) p.x = clamp(p.x + s * Math.min(3, 26 - Math.abs(d)), 20, WORLD - 20); } // 一直推著方向也不會走過頭
-    if (e && L.fin === '擊落' && e.y > 10 && e.vy < 0) e.flo = 2; } // 教接力時讓他慢慢掉，來得及換面
+    if (e && L.fin === '擊落' && !S.ok) { if (e.y > 10 && e.vy < -.35) e.vy = -.35; if (e.st === 'down' && e.t > 6) { e.st = 'idle'; e.t = 0; e.y = 0; } } } // 教接力時讓他慢慢掉，來得及換面
   if (!S.ok && L.ward !== undefined) { const e = foes.find(q => q.tame); S.on = p.m === L.ward ? e && e.wh < 4 ? 2 : 1 : 0; if (ST.wb > 0) { S.ok = 1; sfx('learn'); } }
   else if (!S.ok) { let c = 0, i = 0, bad = 0; for (const g of S.log) { const w = L.need[i]; if (w && (typeof w[0] === 'function' ? w[0](g) : w[0].test ? w[0].test(g.n) : w[0] === g.n)) { c = L.need[i++][1]; bad = 0; } else { bad++; if (L.need[0][0] === g.n) { i = 1; c = L.need[0][1]; } } } if (S.n !== S.log.length) { S.n = S.log.length; S.bad = bad >= 2 && L.h ? T : S.bad; } S.on = c; if (i >= L.need.length || L.fin && S.log.some(g => g.n === L.fin)) { S.ok = 1; sfx('learn'); } }
   else if (S.ok === 1 || ++S.ok > 70) { if (S.ok === 1) { S.ok = 2; return; } endLesson(next); }

@@ -9,7 +9,9 @@ let scene = 'title', paused = false, wave = 0, waveT = 0;
 const held = {}, buf = {}; let dirT = -99, dirK = null, tap = { k: null, t: -99 };
 const DIRM = { u: 3, d: 1, l: 2, r: 0 }, cons = {}; let MT = -99, mUsed = true, mRel = 0;
 const curDir = () => held[dirK] ? dirK : ['u', 'd', 'l', 'r'].find(q => held[q]);
-const askMask = d => { mUsed = true; mRel = 0; cons[d] = true; p.swN = (p.swN || 0) + 1; buf.M = { t: T, t0: T, m: DIRM[d], hs: p.hs, n: p.swN }; };
+/* 教學裡按的每一下都照順序排隊，按太快也不會漏 */
+const lsQ = (k, q) => { const S = ST.ls; if (!S || S.ok || !S.q || !(buf.J || buf.M || S.fifo.length)) return false; if (S.fifo.length < 8) S.fifo.push([k, q]); return true; };
+const askMask = d => { mUsed = true; mRel = 0; cons[d] = true; p.swN = (p.swN || 0) + 1; if (lsQ('M', { t: T, t0: T, m: DIRM[d], hs: p.hs, n: p.swN })) return; buf.M = { t: T, t0: T, m: DIRM[d], hs: p.hs, n: p.swN }; };
 const hdir = () => held.r && !cons.r ? 1 : held.l && !cons.l ? -1 : 0;
 // 方向＋攻：n 原地 f 前 b 後 u 上 d 下。左右是前還是後，看敵人在哪一邊
 const stk = { on: false, x: 0, y: 0 };
@@ -31,8 +33,8 @@ function press(k) {
     tap = { k, t: T }; dirT = T; dirK = k; return;
   }
   if (k === 'L') buf.L = { t: T };
-  if (k === 'J' || k === 'X') { p.mashN = (p.mashN || 0) + 1; const o = buf.J; buf.J = { t: T, x: k === 'X', k: inDir() }; if (ST.ls && ST.ls.q && o) { o.q = [...(o.q || []), buf.J].slice(0, 3); buf.J = o; } } // 教學時按太快也不會漏掉
-  if ('1234'.includes(k)) { p.swN = (p.swN || 0) + 1; buf.M = { t: T, t0: T, m: +k - 1, hs: p.hs, n: p.swN }; }
+  if (k === 'J' || k === 'X') { p.mashN = (p.mashN || 0) + 1; const q = { t: T, x: k === 'X', k: k === 'X' && ST.ls && ST.ls.L.neu ? null : inDir() }; if (!lsQ('J', q)) buf.J = q; } // 教學時按太快也不會漏掉
+  if ('1234'.includes(k)) { p.swN = (p.swN || 0) + 1; if (lsQ('M', { t: T, t0: T, m: +k - 1, hs: p.hs, n: p.swN })) return; buf.M = { t: T, t0: T, m: +k - 1, hs: p.hs, n: p.swN }; }
 }
 function release(k) { held[k] = false; cons[k] = false; if (k === 'M' && !mUsed) mRel = T; if ((k === 'r' && p.run === 1) || (k === 'l' && p.run === -1)) p.run = 0; }
 const releaseAll = () => { for (const k in held) held[k] = false; for (const k in cons) cons[k] = false; mUsed = true; mRel = 0; if (p) p.run = 0; };
@@ -166,7 +168,7 @@ function act() { // 依優先順序處理輸入緩衝
     else if (p.pd > 0 && tgtOf()) { id = CHN[p.m].c; p.pd = 0; chase = true; p.cs = 3; p.fin = true; p.chd = 1; }
     else id = pickMv(a.c, g); if (!id) { if (!mv || p.t >= mv.len - 3) buf.J = null; return false; }
     if (mv && mv === MV[id] && b.x && !p.hit && p.t < mv.len - 4) return false;
-    buf.J = b.q && b.q.length ? { ...b.q[0], t: T, q: b.q.slice(1) } : null; if (begin(id, { d: a.d, boost: tq ? TBOOST[tq.t] * (TX[tq.id] || 1) : 1 })) { p.run = 0; if (tq) techGo(tq); else { p.cn = (p.cn || 0) + 1; p.em = new Set([...(p.em || [])].filter(m => m !== p.m).concat(p.m)); p.swr = (p.swr || 0) + 1; } return true; } [p.cs, p.fin, p.chd, p.ca, p.auN, p.adN, p.cd, p.cn, p.em] = s0;
+    buf.J = null; if (begin(id, { d: a.d, boost: tq ? TBOOST[tq.t] * (TX[tq.id] || 1) : 1 })) { p.run = 0; if (tq) techGo(tq); else { p.cn = (p.cn || 0) + 1; p.em = new Set([...(p.em || [])].filter(m => m !== p.m).concat(p.m)); p.swr = (p.swr || 0) + 1; } return true; } [p.cs, p.fin, p.chd, p.ca, p.auN, p.adN, p.cd, p.cn, p.em] = s0;
   }
   return false;
 }
