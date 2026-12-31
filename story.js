@@ -19,7 +19,7 @@ const LESSON = {
   tech: { n: '打飛再追擊', h: '往敵人那邊推住不放，再按「攻」', d: '往敵人的方向推住，按三下「攻」，把人打飛以後再按一下', m: 0, face: 1, k: ['→攻', '→攻', '→攻', '攻'], need: [['墊步肘', 1], ['三連直拳', 2], ['推心掌', 3], ['追打', 4]] },
   rise: { n: '中途換方向', d: '先往前打兩下，第三下改成往上推', m: 0, face: 1, own: ['jm0'], k: ['→攻', '→攻', '↑攻'], need: [['墊步肘', 1], ['三連直拳', 2], ['沖天踢', 3]] },
   laugh: { n: '拉過來甩出去', h: '往敵人的反方向推住不放，再按「攻」', d: '往敵人的反方向推住，一直按「攻」', m: 0, face: 1, own: ['jm1'], k: ['←攻', '←攻', '←攻'], need: [['回身肘', 1], ['勾到身邊', 2], ['甩到身後', 3]] },
-  charge: { n: '蓄力', d: '不推方向，按住「攻」不要放，等身上亮到第二段再放開', m: 1, k: ['按住攻', '放開'], need: [[/^怒拳・(二|滿)/, 2]] },
+  charge: { n: '蓄力', h: '戴著怒，按住「攻」不要放', d: '不推方向，按住「攻」不要放，等身上亮到第二段再放開', m: 1, k: ['按住攻', '放開'], need: [[/^怒拳・(二|滿)/, 2]] },
   ward: { n: '打破護盾', d: '他頭上浮著哪張面具，就換成那一張來打', m: 0, ward: 1, k: ['變↓', '攻', '攻'], need: [] },
   turn: { n: '換面派生', h: '先打一下，拳頭打中的時候按住「變」往下推', d: '第二拳打中的時候，按住「變」往下推', dk: '第二拳打中的時候，按住 {M} 再按下', m: 0, own: ['ax'], k: ['攻', '攻', '變↓'], need: [[byAtk(0), 1], [byAtk(0), 2], [byDrv(1), 3]] },
   turn2: { n: '方向決定派生', h: '先往上推著打一下，再按住「變」往下推', d: '最後一下改成往上打，再換成怒，接出來的招就不一樣', m: 0, own: ['ax'], k: ['↑攻', '變↓'], need: [[/挑肘|頂膝|沖天踢/, 1], ['火冒三丈', 2]] },
@@ -164,25 +164,31 @@ function stTick() {
 }
 /* ───────── 連段教學 ───────── */
 function lesson(id, init, next) {
-  const L = LESSON[id]; if (init) { ST.ls = { L, on: 0, ok: 0, log: [], q: !/按住/.test(L.k.join('')), fifo: [], idle: 0, bad: 0, n: 0 }; ST.tipT = 0; sfx('ui'); p.hp = Math.min(100, p.hp + 20); addFoe(clamp(p.x + (p.x > WORLD - 340 ? -96 : 96), 30, WORLD - 30), p.z, 'n'); const e = foes[foes.length - 1]; e.tame = 1; if (L.ward !== undefined) { putWard(e, L.ward, 6, 1); ST.wb = -99; } if (ST.own[L.m] && p.m !== L.m) { changeMask(L.m, false); if (L.m === 0) p.pm = [1, 2, 3].find(m => ST.own[m]) ?? 0; } (L.own || []).forEach(k => { if (own.has(k)) return; giftSk(k); }); own2ui(); }
+  const L = LESSON[id]; if (init) { ST.ls = { L, on: 0, ok: 0, log: [], q: !/按住/.test(L.k.join('')), fifo: [], idle: 0, bad: 0, n: 0 }; ST.tipT = 0; sfx('ui'); p.hp = Math.min(100, p.hp + 20); addFoe(clamp(p.x + (p.x > WORLD - 340 ? -96 : 96), 30, WORLD - 30), p.z, 'n'); const e = foes[foes.length - 1]; e.tame = 1; e.floor = 30; if (L.ward !== undefined) { putWard(e, L.ward, 6, 1); ST.wb = -99; } if (ST.own[L.m] && p.m !== L.m) { changeMask(L.m, false); if (L.m === 0) p.pm = [1, 2, 3].find(m => ST.own[m]) ?? 0; } (L.own || []).forEach(k => { if (own.has(k)) return; giftSk(k); }); own2ui(); }
   const S = ST.ls; for (const e of foes) if (e.tame) { e.cool = 99; if (e.hp < e.max * .5 && !S.ok) e.hp = e.lag = e.max; } p.mp = 100;
+  if (!S.ok && !foes.some(e => e.tame && e.hp > 0 && e.st !== 'dead')) { addFoe(clamp(p.x + (p.x > WORLD - 340 ? -96 : 96), 30, WORLD - 30), p.z, 'n'); const e = foes[foes.length - 1]; e.tame = 1; e.floor = 30; if (L.ward !== undefined) putWard(e, L.ward, 6, 1); }
   if (S.q && !S.ok) { if (buf.J) buf.J.t = T; if (buf.M) buf.M.t = T; if (!buf.J && !buf.M && S.fifo.length) { const [k, q] = S.fifo.shift(); q.t = T; buf[k] = q; } }
-  if (p.mv) S.idle = 0; else if (++S.idle < 100 && p.link > 0) p.link = Math.max(p.link, 3); // 按慢一點也接得上
-  if (!S.ok && S.idle > 130 && p.m !== L.m && L.own && ST.own[L.m]) { changeMask(L.m, false); S.log = []; S.n = 0; S.fifo = []; S.idle = 0; S.bad = T; } // 沒接成就換回原本的面具，重來一次
+  if (held.J || held.X || held.M) S.in = T;
+  { const g = S.log[S.log.length - 1]; if (g && g !== S.lg && !S.ok) { S.lg = g; const w = L.need[0], a = w && (typeof w[0] === 'function' ? w[0](g) : w[0].test ? w[0].test(g.n) : w[0] === g.n);
+    if (L.fin && g.tech && g.n !== L.fin) { S.log = []; S.fifo = []; buf.J = buf.M = null; S.bd = 0; S.on = 0; S.rv = 1; S.bad = T; } // 收尾出錯招：這一輪結束，剩下排隊的按鍵不要了
+    else if (a && S.bd >= 1 && S.li > 20 && p.m === L.m) { S.log = [g]; S.bd = 0; } S.li = 0; } } // 停一下再從第一招打起：算新的一輪
+  if (p.m === L.m) S.rv = 0; if (S.bd >= 2 && T - (S.in || 0) > 30 && S.fifo.length) { S.fifo = []; buf.J = buf.M = null; }
+  if (p.mv && S.idle) S.li = S.idle; if (p.mv) S.idle = 0; else if (++S.idle < 100 && p.link > 0) p.link = Math.max(p.link, 3); // 按慢一點也接得上
+  if (!S.ok && (S.idle > 130 || S.bd >= 2 && S.idle > 24 || S.rv && S.idle > 0) && p.m !== L.m && L.ward === undefined && ST.own[L.m]) { changeMask(L.m, false); S.log = []; S.n = 0; S.bd = 0; S.fifo = []; S.idle = 0; S.rv = 0; S.bad = T; } // 沒接成就換回原本的面具，重來一次
   { const e = foes.find(q => q.tame && q.hp > 0), dx = e ? e.x - p.x : 0, far = Math.abs(dx) - 30; if (e && p.mv && !p.mv.tr && p.y <= 0 && !p.hit && p.t < 9 && far > 0 && far < 130) { p.x += Math.sign(dx) * Math.min(far / 2.5, 9); p.z += clamp(e.z - p.z, -4, 4); } } // 站太遠會自己往前踏一步
   { const e = foes.find(q => q.tame && q.hp > 0); p.run = 0; if (e && !p.mv && p.y <= 0 && e.y <= 4 && Math.abs(e.z - p.z) < 24) { const d = p.x - e.x, s = d < 0 ? -1 : d > 0 ? 1 : -p.dir; if (Math.abs(d) < 26) p.x = clamp(p.x + s * Math.min(3, 26 - Math.abs(d)), 20, WORLD - 20); } // 一直推著方向也不會走過頭
     if (e && L.fin === '擊落' && !S.ok) { if (e.y > 10 && e.vy < -.35) e.vy = -.35; if (e.st === 'down' && e.t > 6) { e.st = 'idle'; e.t = 0; e.y = 0; } } } // 教接力時讓他慢慢掉，來得及換面
   if (!S.ok && L.ward !== undefined) { const e = foes.find(q => q.tame); S.on = p.m === L.ward ? e && e.wh < 4 ? 2 : 1 : 0; if (ST.wb > 0) { S.ok = 1; sfx('learn'); } }
-  else if (!S.ok) { let c = 0, i = 0, bad = 0; for (const g of S.log) { const w = L.need[i]; if (w && (typeof w[0] === 'function' ? w[0](g) : w[0].test ? w[0].test(g.n) : w[0] === g.n)) { c = L.need[i++][1]; bad = 0; } else { bad++; if (L.need[0][0] === g.n) { i = 1; c = L.need[0][1]; } } } if (S.n !== S.log.length) { S.n = S.log.length; S.bad = bad >= 2 && L.h ? T : S.bad; } S.on = c; if (i >= L.need.length || L.fin && S.log.some(g => g.n === L.fin)) { S.ok = 1; sfx('learn'); } }
+  else if (!S.ok) { let c = 0, i = 0, bad = 0; for (const g of S.log) { const w = L.need[i]; if (w && (typeof w[0] === 'function' ? w[0](g) : w[0].test ? w[0].test(g.n) : w[0] === g.n)) { c = L.need[i++][1]; bad = 0; } else { bad++; if (L.need[0][0] === g.n) { i = 1; c = L.need[0][1]; } } } S.bd = bad; if (S.lb !== S.lg) { S.lb = S.lg; S.bad = bad >= 2 && L.h ? T : S.bad; } S.on = c; if (i >= L.need.length || L.fin && S.log.some(g => g.n === L.fin)) { S.ok = 1; sfx('learn'); } }
   else if (S.ok === 1 || ++S.ok > 70) { if (S.ok === 1) { S.ok = 2; return; } endLesson(next); }
 }
-function endLesson(next) { for (const e of foes) if (e.tame) { e.tame = 0; e.wh = 0; e.hp = Math.min(e.hp, 40); e.cool = 70; } ST.ls = null; own2ui(); next(); } // 練完那個影子才開始還手，直接接下一波
+function endLesson(next) { for (const e of foes) if (e.tame) { e.tame = 0; e.floor = 0; e.wh = 0; e.hp = Math.min(e.hp, 40); e.cool = 70; } ST.ls = null; own2ui(); next(); } // 練完那個影子才開始還手，直接接下一波
 $('lskip').onclick = () => { if (ST.ls && !stBusy()) { sfx('ui'); endLesson(() => { ST.i++; ST.sw = null; }); } };
 function lessonHud(por) {
   const S = ST.ls, L = S.L, touch = document.body.classList.contains('touch'), KN = { 攻: keyN('J'), 技: keyN('X'), 按住攻: '按住 ' + keyN('J') }, y = por ? 44 : 40; hText(S.ok ? '學會了：' + L.n : L.n, W / 2, y, S.ok ? '#ffd76a' : '#e9dfc4', .5);
   const ks = L.k.map(k => { if (L.face && p.dir < 0) k = k.replace(/[→←]/, c => c === '→' ? '←' : '→'); return touch ? k : KN[k] || k.replace('變', '按住 ' + keyN('M') + ' ').replace('攻', ' ' + keyN('J')).replace('技', ' ' + keyN('X')); }), wd = ks.map(k => pixText(k, 12, '#ffffff', '#0a0e12', false, CUBIC, 400).width + 6), gap = 4, tot = wd.reduce((a, b) => a + b + gap, -gap); const cut = tot > W - 8 ? Math.ceil(ks.length / 2) : ks.length, rowX = (a, b) => Math.round(W / 2 - wd.slice(a, b).reduce((s, w) => s + w + gap, -gap) / 2), dy = cut < ks.length ? 21 : 0; let x = rowX(0, cut);
   ks.forEach((k, i) => { if (i === cut) x = rowX(cut, ks.length); const Y = y + (i >= cut ? 21 : 0); const lit = S.ok || i < S.on, now = !lit && i === S.on, w = wd[i], c = lit ? EMO[p.m].c : now && T % 40 < 24 ? '#f2f5f2' : '#6b7a82'; hr(x - 1, Y + 17, w + 2, 19, '#0a0e12'); hr(x, Y + 18, w, 17, c); hr(x + 1, Y + 19, w - 2, 15, lit ? EMO[p.m].d : '#141b1f'); hText(k, x + w / 2, Y + 19, lit || now ? '#ffffff' : '#a9b2b3', .5); x += w + gap; });
-  if (!S.ok) { const hint = S.bad && T - S.bad < 200; wrapT(hint ? L.h : !touch && L.dk ? keyT(tr(L.dk)) : L.d, W - 20).forEach((q, i) => hText(q, W / 2, y + 40 + dy + i * 15, hint ? '#ffd76a' : '#ffffff', .5)); }
+  if (!S.ok) { const hint = L.h && S.bad && T - S.bad < 200; wrapT(hint ? L.h : !touch && L.dk ? keyT(tr(L.dk)) : L.d, W - 20).forEach((q, i) => hText(q, W / 2, y + 40 + dy + i * 15, hint ? '#ffd76a' : '#ffffff', .5)); }
 }
 /* ───────── 對話 ───────── */
 const portC = {};

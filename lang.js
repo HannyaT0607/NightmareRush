@@ -170,6 +170,7 @@ const EN = {
 "回頭一笑": "Over the Shoulder",
 "用「技」收尾": "Finish with Skill",
 "先打三下，再按「技」。打越多下才按，出來的招越強": "Hit three times, then press Skill. The later you press it, the stronger it gets",
+"戴著怒，按住「攻」不要放": "Wear Rage, then hold Attack without letting go",
 "打到第三下再按「技」，太早按只會出小招": "Wait for the third hit before Skill. Too early and you get a small move",
 "兩張面具都打過人，再按「技」，兩種情緒就會混在一起": "Land hits with two masks, then press Skill to blend the two emotions",
 "換成哀之後要先打一下，再按「技」": "After switching to Sorrow, land a hit before pressing Skill",
