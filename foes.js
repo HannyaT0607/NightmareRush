@@ -27,18 +27,28 @@ const WIND = { punch: 28, leap: 22, bash: 30, slam: 46, charge: 40, throw: 32, p
 const onCam = e => e.x > cam && e.x < cam + W, say = (e, s, c = '#ffffff', l = 44) => add({ k: 'word', s, x: e.x, y: e.y + 84 * e.sc, z: e.z, c, life: l });
 /* 出手：雜兵一次最多兩個，頭目不受限 */
 function foeAI(e, ad, dz) { const at = (e.pk || FK[e.ty].pick)(e, ad, Math.abs(dz), Math.abs(dz) < 11); if (at) startAtk(e, at); return !!at; }
-function startAtk(e, at) { e.st = 'atk'; e.at = at; e.t = 0; e.did = 0; e.n = 0; e.wind = Math.round(WIND[at] * (e.rage ? .78 : e.haste > 0 ? .8 : 1)); sfx('warn', 0, e.x); if (at === 'toss') e.big = 620; }
+/* 霸體：頭目和小頭目隔幾秒會有一次打不斷的攻擊，身上發金光。收尾技、複合情緒、接力可以打破 */
+const armGap = e => (e.elite ? 540 : e.rage || e.ph3 ? 330 : 420);
+function armUp(e) { if (!(e.boss || e.elite) || e.ty === 'M' || opt.easy || scene !== 'battle' || ST.on && ST.ch < 1 || T < (e.arT || 0)) return; e.ar = 1; e.arH = 0; e.arT = T + armGap(e); sfx('charge', 2, e.x); ring(e.x, e.y + 32, e.z, '#ffd76a', 64, 18, 1); }
+function armHit(e, a) { // 打在霸體上：回傳改過的攻擊；打破就讓他暈住
+  if (!e.ar) return a; if (e.st !== 'atk') { e.ar = 0; return a; } const mv = p.mv;
+  const tk = !a.env && (a.tk || !a.k && mv && mv.tech >= 3); if (tk) e.arH = (e.arH || 0) + (a.stop >= 8 ? 3 : 1); // 小傷害的收尾技打中三下也能破
+  if (a.rl || tk && e.arH >= 3) { e.ar = 0; e.st = 'idle'; e.arT = T + armGap(e) * 1.4; sfx('brk', 0, e.x); sfx('perfect'); slowT = 10; slowF = .35; kick(8, .2, '#ffd76a'); debris(e.x, e.y + 34, e.z, 14, ['#ffd76a', '#fff2c0', '#b5862c'], 5); say(e, '破霸體', '#ffd76a', 50); e.arB = 1; return a; }
+  return { ...a, fl: a.fl + 'H', stop: Math.min(a.stop, 5), mul: (a.mul || 1) * .7 };
+}
+function armFx(e) { if (!e.ar) return; if (e.st !== 'atk') { e.ar = 0; return; } if (T % 26 === 0) ring(e.x, e.y + 30, e.z, '#ffd76a', 40 * e.sc, 14, 1); if (T % 3 === 0) add({ k: 'dot', x: e.x + rnd(-16, 16) * e.sc, y: e.y + rnd(0, 60), z: e.z + 1, vx: 0, vy: rnd(.6, 1.6), g: -.01, c: rnd() < .5 ? '#ffd76a' : '#fff2c0', s: rnd(2, 3.4), life: 20 }); }
+function startAtk(e, at) { armUp(e); e.st = 'atk'; e.at = at; e.t = 0; e.did = 0; e.n = 0; e.wind = Math.round(WIND[at] * (e.rage ? .78 : e.haste > 0 ? .8 : 1)); sfx('warn', 0, e.x); if (at === 'toss') e.big = 620; }
 /* 攻擊前的防護：傘擋飛行道具、頭盔吸收傷害。回傳 true 表示完全擋下 */
 function foeGuard(e, a) {
-  if (e.ty === 'M' && a.m !== e.need) { e.flash = 0; e.stop = 3; e.vx = a.dir * .4; sfx('shield', 0, e.x); burst(e.x - a.dir * 8, e.y + 30, e.z + 1, 4, ['#8d989a', '#c9ced0'], 2.6); if (T - (e.dull || -99) > 46) { e.dull = T; add({ k: 'num', s: '……', x: e.x, y: e.y + 66, z: e.z, m: a.m, sm: 1, life: 34 }); } combo.t = Math.max(combo.t, 30); return true; } // 沒有反應：不是他缺的那一種
+  if (e.ty === 'M' && a.m !== e.need) { e.flash = 0; e.stop = 3; e.vx = a.dir * .4; sfx('shield', 0, e.x); burst(e.x - a.dir * 8, e.y + 30, e.z + 1, 4, ['#8d989a', '#c9ced0'], 2.6); if (T - (e.dull || -99) > 46) { e.dull = T; add({ k: 'num', s: '……', x: e.x, y: e.y + 66, z: e.z, m: a.m, sm: 1, life: 34 }); if (ST.on && (ST.dl = (ST.dl || 0) + 1) === 9) { ST.tip = '看他頭上浮著哪一張面具，就換成那一張去打他'; ST.tipT = 620; } } combo.t = Math.max(combo.t, 30); return true; } // 沒有反應：不是他缺的那一種
   const front = a.dir > 0 ? e.dir < 0 : e.dir > 0;
   if (e.ty === 'u' && a.k && !a.env && a.stop < 9 && front && e.y <= 0 && e.st === 'idle') { e.um = 34; e.vx = a.dir * .8; sfx('shield', 0, e.x); burst(e.x - a.dir * 18, e.y + 40, e.z + 1, 6, ['#ffffff', '#c9d2d4'], 3.4); add({ k: 'num', s: '擋', x: e.x, y: e.y + 66, z: e.z, m: a.m, life: 22 }); return true; }
   if (e.hel > 0 && !/H/.test(a.fl)) { e.hel -= a.stop >= 9 || a.env ? 9 : 1; if (e.hel <= 0) { sfx('brk', 0, e.x); debris(e.x, e.y + 62, e.z, 14, ['#a34a42', '#d08070', '#2a3a48'], 5); say(e, '破防', '#ffd9a0'); slowT = 6; slowF = .4; return false; } const d = Math.max(1, Math.round(a.dmg * (a.mul || 1) * .35)); e.hp = Math.max(1, e.hp - d); e.flash = 2; e.stop = 3; e.vx = a.dir * .5; sfx('shield', 0, e.x); burst(e.x - a.dir * 8, e.y + 60, e.z + 1, 5, ['#ffffff', '#ffd0a0'], 3.4); add({ k: 'num', s: d, x: e.x, y: e.y + 74, z: e.z, m: a.m, sm: 1, life: 20 }); combo.n++; combo.t = 62; combo.pop = 5; return true; }
   return false;
 }
 /* 頭目被連太久會掙脫，不能一路浮空到死 */
-function bossEscape(e, a) { if (!e.boss && !e.elite || e.hp <= 0 || e.st === 'held' || e.dz > 0) return; e.esc = (e.esc || 0) + (a.stop >= 9 ? 2 : 1); if (e.esc < (e.rage || e.ph3 ? 20 : 26)) return; e.esc = 0; e.inv = 60; e.brkout = 1; if (e.y > 0) e.vy = -5; sfx('quake', 0, e.x); kick(6, .15); ring(e.x, e.y + 30, e.z, '#ffffff', 70, 18, 1); say(e, '掙脫'); if (Math.abs(p.x - e.x) < 80 && !p.held) { p.vx = Math.sign(p.x - e.x || 1) * 5; p.stop = 4; } }
-function foeMind(e) { if (e.haste > 0) e.haste--; if (e.um > 0) e.um--; if (e.big > 0) e.big--; if (e.st === 'idle') { e.esc = 0; if (e.brkout) { e.brkout = 0; e.cool = 0; } if (e.ty === 'T' && scene === 'battle' && !stBusy()) { const s = e.hp < e.max * .34 ? 2 : e.hp < e.max * .67 ? 1 : 0; if (s > (e.ph3 || 0)) { e.ph3 = s; startAtk(e, 'call'); e.inv = 60; } } } }
+function bossEscape(e, a) { if (!e.boss && !e.elite || e.hp <= 0 || e.st === 'held' || e.dz > 0 || e.ar) return; e.esc = (e.esc || 0) + (a.stop >= 9 ? 2 : 1); if (e.esc < (opt.easy ? 26 : e.rage || e.ph3 ? 15 : 19)) return; e.esc = 0; e.inv = 45; e.brkout = 1; e.arT = 0; if (e.y > 0) e.vy = -5; sfx('quake', 0, e.x); kick(6, .15); ring(e.x, e.y + 30, e.z, '#ffffff', 70, 18, 1); say(e, '掙脫'); if (Math.abs(p.x - e.x) < 80 && !p.held) { p.vx = Math.sign(p.x - e.x || 1) * 5; p.stop = 4; } }
+function foeMind(e) { armFx(e); if (e.haste > 0) e.haste--; if (e.um > 0) e.um--; if (e.big > 0) e.big--; if (e.st === 'idle') { e.esc = 0; if (e.brkout) { e.brkout = 0; e.cool = 0; } if (e.ty === 'T' && scene === 'battle' && !stBusy()) { const s = e.hp < e.max * .34 ? 2 : e.hp < e.max * .67 ? 1 : 0; if (s > (e.ph3 || 0)) { e.ph3 = s; startAtk(e, 'call'); e.inv = 60; } } } }
 function foeDied(e) {
   if (e.ty === 'H' || e.ty === 'W') { const q = foes.find(f => f !== e && f.boss && f.st !== 'dead'); if (q) { q.rage = 1; q.cool = 30; say(q, e.ty === 'H' ? '老公！' : '老婆！', '#ff8a6a', 70); sfx('charge', 3); ring(q.x, q.y + 30, q.z, '#ff5030', 60, 20, 1); } }
   if (e.ty === 'T') { marks = []; bots = []; for (const q of foes) if (q !== e && q.st !== 'dead') die(q); }

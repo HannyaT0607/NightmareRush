@@ -366,7 +366,7 @@ function drawRig(ps, o) {
     const a = wa * D2R, X0 = J.haF[0] + S(a) * .5, Y0 = J.haF[1] + K(a) * .5; part([{ c: [lerp(J.elF[0], X0, .6), lerp(J.elF[1], Y0, .6), 1.9, X0, Y0, 2.6] }], () => fl ? W4 : er, O); for (let n = -2; n <= 2; n += .5) dot(X0 - S(a) * 2.6 + K(a) * n, Y0 - K(a) * 2.6 - S(a) * n, c(er[0]));
   }
   if (act && m === 3) fan(J.haF, wa, er, o.t || 0);
-  const L0 = o.npc ? u32('#1a1c24') : sh ? u32(o.eye ? '#d8323c' : '#a7b4ba') : OUTD, R0 = o.npc ? OUTD : sh ? u32(o.eye ? '#8a1c28' : '#1a1f23') : OUTD, gl = u32(EMO[m].c), gk = u32(EMO[m].l);
+  const L0 = o.npc ? u32('#1a1c24') : sh ? u32(o.ar ? '#ffd76a' : o.eye ? '#d8323c' : '#a7b4ba') : OUTD, R0 = o.npc ? OUTD : sh ? u32(o.ar ? '#a8762a' : o.eye ? '#8a1c28' : '#1a1f23') : OUTD, gl = u32(EMO[m].c), gk = u32(EMO[m].l);
   bx0 = Math.max(1, bx0 - 1); by0 = Math.max(1, by0 - 1); bx1 = Math.min(BW - 2, bx1 + 1); by1 = Math.min(BH - 2, by1 + 1);
   const M1 = 0x01000000, M2 = 0x01000001, lim = 0x02000000;
   for (let y = by0; y <= by1; y++) for (let x = bx0; x <= bx1; x++) { const i = y * BW + x; if (px[i]) continue; const a = px[i + 1] > lim, b = px[i - 1] > lim, c = px[i + BW] > lim, d = px[i - BW] > lim; if (a || b || c || d) px[i] = sh ? (c && !d ? M2 : M1) : (a && !b || (c && !b)) ? M2 : M1; }

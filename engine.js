@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 const cv = $('game'), cx = cv.getContext('2d');
 let W = 480, T = 0, cam = 300, camV = 0, shake = 0, slowT = 0, slowF = 1, flashA = 0, flashC = '#fff';
-const opt = { log: false, slow: false, box: false, fight: false, snd: true, guide: true, quip: true }; try { opt.full = localStorage.getItem('nr-full') === '1'; } catch (e) {} try { opt.quip = localStorage.getItem('nr-quip') !== '0'; } catch (e) {} try { opt.guide = localStorage.getItem('pe-guide') !== '0'; } catch (e) {}
+const opt = { log: false, slow: false, box: false, fight: false, snd: true, guide: true, quip: true, easy: false }; try { opt.easy = localStorage.getItem('nr-easy') === '1'; } catch (e) {} try { opt.full = localStorage.getItem('nr-full') === '1'; } catch (e) {} try { opt.quip = localStorage.getItem('nr-quip') !== '0'; } catch (e) {} try { opt.guide = localStorage.getItem('pe-guide') !== '0'; } catch (e) {}
 let scene = 'title', paused = false, wave = 0, waveT = 0;
 
 /* ───────── 輸入：方向＋攻J 閃L 技X 面具1-4 ───────── */
@@ -45,7 +45,7 @@ let p, foes = [], shots = [], fx = [], ghosts = [], combo, uid = 1, serial = 0;
 const newPlayer = () => ({ id: 0, x: 420, y: 0, z: 212, vx: 0, vy: 0, vz: 0, dir: 1, m: 0, pm: 1, held: null, hp: 100, mp: 100, mv: null, t: 0, stop: 0, st: 'free', run: 0, ph: 0, cur: P.idle0.slice(), from: P.idle0.slice(), jumps: 0, dashes: 0, link: 0, hitAt: -99, hit: 0, inv: 0, glow: 0, chgT: 0, chg: false, bf: {}, boost: 1, open: 0, flash: 0, after: 0, cv: mkC(BW, BH), J: null, rb: null, idleT: 0 });
 // n 混混：二連拳｜f 飛毛腿：跳踢｜b 大隻佬：震地、衝撞｜r 丟瓶仔：拋酒瓶｜s 盾牌仔：舉牌格擋
 const TYPES = { n: { nm: '混混', hp: 90, sc: 1, sp: 1.15, dmg: 6, wind: 28, ec: 0xfff4eaff }, f: { nm: '飛毛腿', hp: 65, sc: .94, sp: 1.8, dmg: 8, wind: 22, ec: 0xffffe08a }, b: { nm: '大隻佬', hp: 230, sc: 1.26, sp: .8, dmg: 14, wind: 46, ec: 0xff50b0ff }, r: { nm: '丟瓶仔', hp: 60, sc: .97, sp: 1.3, dmg: 7, wind: 34, ec: 0xff90f0a0 }, s: { nm: '盾牌仔', hp: 110, sc: 1.05, sp: .95, dmg: 8, wind: 30, ec: 0xff60e8ff } };
-function addFoe(x, z, ty = 'n') { const q = TYPES[ty]; foes.push({ id: uid++, x, y: 0, z, vx: 0, vy: 0, vz: 0, dir: -1, ty, ...q, max: q.hp, st: 'idle', t: 0, stop: 0, flash: 0, j: 0, ph: rnd(9), cur: P.idle1.slice(), inv: 0, cool: rnd(60, 140), cv: mkC(BW, BH), sh: ty === 's' ? 1 : 0, hel: ty === 'm' ? 5 : 0, big: 150, haste: 0, lag: q.hp, off: rnd(-14, 14), otg: 0, bnc: 0, trapT: 0 }); }
+function addFoe(x, z, ty = 'n') { const q = TYPES[ty]; foes.push({ id: uid++, x, y: 0, z, vx: 0, vy: 0, vz: 0, dir: -1, ty, ...q, max: q.hp, st: 'idle', t: 0, stop: 0, flash: 0, j: 0, ph: rnd(9), cur: P.idle1.slice(), inv: 0, cool: rnd(45, 110), cv: mkC(BW, BH), sh: ty === 's' ? 1 : 0, hel: ty === 'm' ? 5 : 0, big: 150, haste: 0, lag: q.hp, off: rnd(-14, 14), otg: 0, bnc: 0, trapT: 0 }); }
 const resetCombo = () => combo = { sc: 0, seen: new Set(), n: 0, dmg: 0, t: 0, masks: new Set([p.m]), log: [], best: combo ? combo.best : 0 };
 function setup(mode) {
   shake = camX = camVX = zoom = 0;
@@ -82,7 +82,7 @@ function impact(x, y, z, m, hv, dir, lite) {
 }
 const quake = (big) => { sfx(big ? 'boom' : 'quake', 0, p.x); kick(big ? 11 : 7, big ? .3 : .12, EMO[1].l); const X = p.x + p.dir * (big ? 0 : 22); ring(X, 0, p.z, EMO[1].c, big ? 90 : 54, 20); ring(X, 0, p.z, '#ffe9c8', big ? 66 : 36, 14); add({ k: 'crack', x: X, y: 0, z: p.z, r: big ? 66 : 40, life: 60, s: uid++ }); burst(X, 2, p.z, big ? 34 : 20, ['#9db4e8', '#dbe8ff', EMO[1].c, '#5a6288'], big ? 6 : 4.6, { a: Math.PI / 2, sp: 1.2, s: 4, life: 36 }); };
 const boom = l => { const X = p.x + p.dir * 40, Y = p.y + 28; sfx('boom'); kick(5 + l * 4, .1 + l * .12, EMO[1].l); for (let i = 0; i < l; i++) ring(X + p.dir * i * 14, Y, p.z, i % 2 ? EMO[1].l : EMO[1].c, 24 + l * 16 + i * 10, 14 + i * 4, .9); add({ k: 'blast', x: X, y: Y, z: p.z, dir: p.dir, r: 30 + l * 18, life: 12 + l * 4 }); burst(X, Y, p.z, 14 * l, emo(1), 4 + l * 2, { s: 4 }); if (l === 3) { slowT = 14; slowF = .35; } };
-function shot(o) { const s = Object.assign({ id: uid++, x: p.x, y: p.y + 30, z: p.z, vx: 0, vy: 0, vz: 0, g: 0, r: 7, dmg: 4, life: 60, t: 0, seen: {}, kx: .8, ky: 0, fl: '', stop: 3, dir: p.dir, m: p.m, mul: p.boost, tq: !!(p.mv && (p.mv.tech || p.mv.tr)) }, o); shots.push(s); fire('shot', s); return s; }
+function shot(o) { const s = Object.assign({ id: uid++, x: p.x, y: p.y + 30, z: p.z, vx: 0, vy: 0, vz: 0, g: 0, r: 7, dmg: 4, life: 60, t: 0, seen: {}, kx: .8, ky: 0, fl: '', stop: 3, dir: p.dir, m: p.m, mul: p.boost, tq: !!(p.mv && (p.mv.tech || p.mv.tr)), tk: !!(p.mv && p.mv.tech >= 3) }, o); shots.push(s); fire('shot', s); return s; }
 function near(range, any) { let b = null, bd = 1e9; for (const e of foes) { if (e.st === 'dead') continue; const dx = (e.x - p.x) * p.dir, d = Math.abs(dx) + Math.abs(e.z - p.z) * 1.6; if ((any || dx > -12) && Math.abs(dx) < range && d < bd) { bd = d; b = e; } } return b; }
 const muzzle = () => { const X = p.x + p.dir * 48, Y = p.y + 41; ring(X, Y, p.z, EMO[2].l, 13, 8, 1.2); burst(X, Y, p.z, 5, emo(2), 2.5, { s: 2 }); sfx('shot'); return [X - p.dir * 24, Y]; };
 const EV = {
@@ -295,7 +295,7 @@ function hurtPlayer(dmg, dir, heavy, e) {
   if (p.inv > 0 || p.st === 'down' || scene === 'title' || stBusy()) return;
   if (p.chg && has('a4')) { p.hp = Math.max(1, p.hp - dmg / 2); p.chgT = [14, 40, 72, 100][chgLv()]; p.inv = 14; p.glow = 12; sfx('charge', 3); kick(6, .2, EMO[1].c); ring(p.x, p.y + 30, p.z, EMO[1].c, 54, 16, 1); add({ k: 'word', s: '更氣了', x: p.x, y: p.y + 86, z: p.z, c: EMO[1].l, life: 34 }); return; }
   if (p.bf.ward > 0) { p.bf.ward = 0; p.inv = 40; sfx('perfect'); ring(p.x, p.y + 32, p.z, '#ffe9a0', 54, 18, 1); add({ k: 'word', s: '平安', x: p.x, y: p.y + 78, z: p.z, c: '#ffe9a0', life: 40 }); return; }
-  if (cbHas('k12')) dmg *= .65; p.hp -= dmg; if (scOn()) SC.hurt++; if (p.hp <= 0 && !p.rev && has('ci')) { p.rev = 1; p.hp = 35; p.inv = 100; dropHeld(); p.mv = null; p.chg = false; p.st = 'free'; p.stop = 8; hurtT = 24; sfx('brk'); sfx('boom'); kick(12, .4, '#ffffff'); slowT = 30; slowF = .3; for (let i = 0; i < 26; i++) add({ k: 'shard', x: p.x, y: p.y + 50, z: p.z, vx: rnd(-5, 5), vy: rnd(1, 6), g: .18, c: i % 3 ? MASKPAL[p.m].M : MASKPAL[p.m].m, s: rnd(3, 7), life: rnd(40, 70), a: rnd(9) }); for (let i = 0; i < 3; i++) ring(p.x, 20, p.z, i % 2 ? '#ffffff' : EMO[p.m].c, 80 + i * 30, 18 + i * 5, .5); area(p.x, p.z, 130, { dmg: 10, kx: 5, ky: 4.4, stop: 10, fl: 'k' }, 60); wd('碎了', p.m); return; } p.flash = 4; hurtT = 24; kick(heavy ? 8 : 4, .16, '#ff2030'); sfx('hurt', 0, p.x); impact(p.x, p.y + 30, p.z, 1, false, dir); if (cbHas('k12') && !heavy && p.hp > 0) { fire('took', dmg, 1); return; } if (p.mv && (p.mv.armor || p.m === 1 && !heavy && /^a[123]$/.test(p.mv.id) && has('ah')) && p.hp > 0) { fire('took', dmg, 1); return; }
+  if (cbHas('k12')) dmg *= .65; dmg *= opt.easy ? .55 : ST.on ? [1, 1.15, 1.25, 1.35, 1][ST.ch] : 1.25; p.hp -= dmg; if (scOn()) SC.hurt++; if (p.hp <= 0 && !p.rev && has('ci')) { p.rev = 1; p.hp = 35; p.inv = 100; dropHeld(); p.mv = null; p.chg = false; p.st = 'free'; p.stop = 8; hurtT = 24; sfx('brk'); sfx('boom'); kick(12, .4, '#ffffff'); slowT = 30; slowF = .3; for (let i = 0; i < 26; i++) add({ k: 'shard', x: p.x, y: p.y + 50, z: p.z, vx: rnd(-5, 5), vy: rnd(1, 6), g: .18, c: i % 3 ? MASKPAL[p.m].M : MASKPAL[p.m].m, s: rnd(3, 7), life: rnd(40, 70), a: rnd(9) }); for (let i = 0; i < 3; i++) ring(p.x, 20, p.z, i % 2 ? '#ffffff' : EMO[p.m].c, 80 + i * 30, 18 + i * 5, .5); area(p.x, p.z, 130, { dmg: 10, kx: 5, ky: 4.4, stop: 10, fl: 'k' }, 60); wd('碎了', p.m); return; } p.flash = 4; hurtT = 24; kick(heavy ? 8 : 4, .16, '#ff2030'); sfx('hurt', 0, p.x); impact(p.x, p.y + 30, p.z, 1, false, dir); if (cbHas('k12') && !heavy && p.hp > 0) { fire('took', dmg, 1); return; } if (p.mv && (p.mv.armor || p.m === 1 && !heavy && /^a[123]$/.test(p.mv.id) && has('ah')) && p.hp > 0) { fire('took', dmg, 1); return; }
   resetCh(); p.mv = null; p.chg = false; p.stop = 6; p.t = 0; p.run = 0; p.boost = 1; p.vx = dir * (heavy ? 3.4 : 1.8);
   if (heavy || p.y > 0 || p.hp <= 0) { p.st = 'down'; p.vy = 3.6; p.y = Math.max(p.y, .1); } else p.st = 'hurt';
   if (p.hp <= 0) { p.hp = 0; if (scene === 'battle') { scene = 'over'; onEnd(false); } else p.hp = 100; } else fire('took', dmg);
@@ -303,7 +303,7 @@ function hurtPlayer(dmg, dir, heavy, e) {
 
 /* ───────── 敵人 ───────── */
 function strike(e, a) {
-  if (wardHit(e, a) || foeGuard(e, a)) return;
+  if (wardHit(e, a) || foeGuard(e, a)) return; a = armHit(e, a);
   // 盾牌仔：正面輕攻擊會被擋，重擊、往上打、背後可破防
   if (e.sh && !a.env && !/[HA]/.test(a.fl) && (a.dir > 0 ? e.dir < 0 : e.dir > 0) && e.y <= 0 && /idle|atk|block/.test(e.st)) {
     if (a.stop >= 9 || /[ls]/.test(a.fl)) { e.sh = 0; e.brk = 420; debris(e.x, 34, e.z, 14, ['#a83a34', '#e6e4dc', '#6b7176'], 5); sfx('brk', 0, e.x); add({ k: 'word', s: '破防', x: e.x, y: e.y + 78, z: e.z, c: '#ffd9a0', life: 40 }); slowT = 8; slowF = .4; }
@@ -322,7 +322,7 @@ function strike(e, a) {
     if (e.st === 'air') e.j++;
     if (kb) { e.st = 'bub'; e.vx = e.vy = 0; e.t = Math.max(0, t0 - 24); } // 哀的攻擊和小飛彈都不會把水泡打破
   }
-  emStun(e);
+  if (e.arB) { e.arB = 0; if (e.y <= 6 && e.hp > 0) { e.st = 'hurt'; e.stun = 80; e.y = 0; e.t = 0; } } emStun(e);
   const hx = a.ml ? e.x - a.dir * 8 * e.sc : e.x; e.sqz = 8; impact(hx, y, e.z + 1, a.m, hv, a.dir, a.stop < 6); sfx('hit', { h: hv, m: a.m }, e.x);
   { const lv = a.stop >= 9 ? 2 : a.stop >= 6 ? 1 : 0, dr = a.dir || 1; if (/idle|hurt|air|held/.test(e.st)) { const q = e.st === 'air' || e.st === 'held' ? P.air : e.alt ? P.hurtA : P.hurtB; e.cur = e.cur.map((v, n) => n === 12 ? v : lerp(v, q[n], e.boss && e.st === 'atk' ? 0 : lv > 1 ? .95 : a.ml ? .55 : .4)); } // 定格時就已經折成受擊姿勢
     flesh(e, y, dr, lv, a.m, hx); if (lv) sfx('slice', lv, e.x); e.sv = lv > 1 ? 5 : lv ? 2.4 : 1;
@@ -346,14 +346,14 @@ function updFoe(e) {
     if (e.flo > 0) { e.flo--; e.vy += .16; } e.vy -= .235 + Math.min(.13, e.j * .0045); e.y += e.vy; e.vx *= .985; tg = P.air.slice(); tg[12] = clamp(-50 - e.vy * 9, -110, 10); r = .35;
     if (e.wall && Math.abs(e.vx) > 2.6 && (e.x + e.vx < left || e.x + e.vx > right)) { e.vx *= -.42; e.vy = 4.2; e.wall = 0; e.stop = 7; kick(7); sfx('boom'); ring(e.x, e.y + 24, e.z, '#dbe8ff', 40, 14, 1.3); burst(e.x, e.y + 24, e.z, 14, ['#dbe8ff', '#8fb0e8'], 4.5); }
     if (e.y <= 0) { e.y = 0; kick(2); sfx('land', 0, e.x); burst(e.x, 1, e.z, 9, ['#9db4e8', '#dbe8ff'], 3.4, { a: Math.PI / 2, sp: 1.2 }); sfx('splash'); if (e.bomb) { e.bomb = 0; sfx('boom'); kick(10, .3, EMO[0].l); add({ k: 'fire', x: e.x, y: 16, z: e.z, r: 54, life: 22 }); for (let i = 0; i < 3; i++) ring(e.x, 0, e.z, i % 2 ? '#fff' : EMO[0].c, 50 + i * 20, 14 + i * 4); area(e.x, e.z, 70, { dmg: 16, ky: 6, stop: 10, m: 0 }, 40); return; } if (e.bnc) { e.bnc = 0; e.vy = 4.7; e.y = .1; ring(e.x, 0, e.z, '#dbe8ff', 34, 12); } else if (e.dying) { die(e); return; } else { e.st = 'down'; e.t = 0; e.vx *= .5; } }
-  } else if (e.st === 'down') { e.vx *= .85; tg = P.lie; r = .5; if (e.t > 34) { tg = P.getup; r = .2; } if (e.t > 50) { e.st = 'idle'; e.t = 0; e.j = 0; e.otg = 0; e.inv = 10; e.cool = rnd(30, 80); } }
+  } else if (e.st === 'down') { e.vx *= .85; tg = P.lie; r = .5; if (e.t > 34) { tg = P.getup; r = .2; } if (e.t > 50) { e.st = 'idle'; e.t = 0; e.j = 0; e.otg = 0; e.inv = 10; e.cool = e.boss || e.elite ? rnd(6, 26) : rnd(24, 64); } }
   else if (e.st === 'atk') foeAttack(e, dx, dz, ad, (q, k) => { tg = q; r = k; });
   else if (e.st !== 'block') {
     e.vx = 0; const on = scene === 'battle' && !stBusy() || (scene === 'train' && opt.fight); e.dir = dx >= 0 ? 1 : -1; let mx = 0, mz = 0;
     const scared = on && p.chg && chgLv() >= 2 && ad < 130 && !e.hvy;
     if (scared) { mx = -e.dir; if (T % 30 === e.id % 30) add({ k: 'num', s: '！', x: e.x, y: e.y + 66, z: e.z, m: 1, life: 26 }); }
     else if (on) {
-      e.cool--; const busy = foes.filter(q => q.st === 'atk').length, go = e.cool <= 0 && (busy < (scene === 'battle' && !ST.on && wave >= 4 ? 3 : 2) || e.boss) && p.st !== 'down';
+      e.cool--; const busy = foes.filter(q => q.st === 'atk').length, go = e.cool <= 0 && (busy < (scene === 'battle' && !opt.easy && (ST.on ? ST.ch >= 2 && foes.length > 3 : wave >= 3) ? 3 : 2) || e.boss) && p.st !== 'down';
       const K = FK[e.ty], want = go ? K.keep && ad > 60 ? K.keep + e.off : K.far : (K.keep || 78) + e.off, sx = clamp(p.x - e.dir * want, 24, WORLD - 24); mx = Math.abs(sx - e.x) > 6 ? Math.sign(sx - e.x) : 0; const wz = go ? p.z : clamp(p.z + e.off * 2, 174, 256); mz = Math.abs(wz - e.z) > 4 ? Math.sign(wz - e.z) : 0;
       if (go) {
         if (foeAI(e, ad, dz)) mx = mz = 0;
@@ -371,7 +371,7 @@ function updFoe(e) {
 function foeHit(e, reach, dmg, heavy, dzMax = 17, hiY = 50) { const f = (p.x - e.x) * e.dir; if (!e.did && f > -10 && f < reach && Math.abs(p.z - e.z) < dzMax && Math.abs(p.y - e.y) < hiY) { e.did = 1; hurtPlayer(dmg, e.dir, heavy, e); return true; } }
 const foeArc = (e, r, a0, a1) => { sfx('swing', true, e.x); add({ k: 'arc', q: [0, r * e.sc, a0, a1, 12, 6, 36, .8], m: 4, dir: e.dir, life: 10, x: e.x, y: e.y, z: e.z }); };
 function foeAttack(e, dx, dz, ad, pose) {
-  const w = e.wind, t = e.t, wind = (q, turn = .6) => { pose(q, .22); if (t < w * turn) e.dir = dx >= 0 ? 1 : -1; }, end = (n, c = 60) => { if (t > n) { e.st = 'idle'; e.t = 0; e.cool = e.boss ? rnd(c * .4, c * .9) * (e.rage || e.ph3 ? .7 : 1) : rnd(c, c + 90); } };
+  const w = e.wind, t = e.t, wind = (q, turn = .6) => { pose(q, .22); if (t < w * turn) e.dir = dx >= 0 ? 1 : -1; }, end = (n, c = 60) => { if (t > n) { e.st = 'idle'; e.t = 0; e.cool = opt.easy ? rnd(c, c + 90) : e.boss ? rnd(c * .3, c * .75) * (e.rage || e.ph3 ? .7 : 1) : e.elite ? rnd(c * .5, c) : rnd(c * .7, c + 50); } };
   if (e.at !== 'leap' || t < w) e.vx *= .8; if (FA[e.at]) return FA[e.at](e, t, w, { pose, wind, end });
   if (e.at === 'punch') { // 二連拳
     if (t < w) wind(P.chg); else if (t < w + 14) pose(P.smashF, .6); else if (t < w + 20) pose(P.crossW, .5); else pose(P.cross, .6);

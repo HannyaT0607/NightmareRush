@@ -45,7 +45,7 @@ const CHAP = [
     ['say', [['n', '電梯門一打開，外面竟然是騎樓，雨下得正大。'], ['me', '這條街……我以前住這裡。'], ['n', '十七歲那年的九月，他拖著行李箱搬過來。輪子壞了一顆，一路上喀啦喀啦地響。']]],
     ['ck'], ['tip', '撿到的碎片可以在「出招表→技能樹」學招式。第一輪學不完，先挑喜歡的'], ['go', 330, '沿著騎樓往前走'], ['learn', 'rise'], ['ck'], ['wave', 'nn'], ['tip', '快要被打到的瞬間按「閃」，時間會慢下來，這時按「攻」可以反擊'], ['wave', 'nfn'], ['go', 560, '繼續往前走'], ['npc', 'wen', 'wen', 782, 188, { pose: 'n_std' }], ['go', 742, '鐘錶行前面有人在躲雨'],
     ['say', [['wen', '沒關係，你站進來一點，那邊會被雨潑到。'], ['me', '謝謝。您在等人喔？'], ['wen', '對啊。他有時候很早就來了，有時候人都到門口了，又自己走掉。'], ['wen', '你沒有帶傘啊？'], ['me', '沒關係，淋一下不會怎樣。'], ['wen', '這樣啊。那如果一到十分，十分是最不舒服，你覺得自己現在大概幾分？'], ['me', '……零分吧。'], ['wen', '好，零分。'], ['n', '她身後就是那間鐘錶行。鐵門沒有拉到底，看得到裡面的鐘，全部停在三點五十分。']]],
-    ['ck'], ['go', 860, '往前走'], ['wave', 'usn'], ['ck'], ['learn', 'laugh'], ['ck'], ['wave', 'rmf'], ['ck'], ['go', 1000, '巷口有人在等'], ['elite', 'biao'], ['say', [['biao', '弟弟，這個月的錢咧？'], ['me', '我上次有講過，領薪水那天就會給。'], ['biao', '講話很有禮貌嘛。'], ['biao', '啊你是在笑什麼？我現在是在跟你收錢欸。']]], ['until', 0],
+    ['ck'], ['go', 860, '往前走'], ['wave', 'usn'], ['ck'], ['learn', 'laugh'], ['ck'], ['wave', 'rmf'], ['ck'], ['go', 1000, '巷口有人在等'], ['tip', '他身上亮起金光的時候，好像怎麼打都停不下來'], ['elite', 'biao'], ['say', [['biao', '弟弟，這個月的錢咧？'], ['me', '我上次有講過，領薪水那天就會給。'], ['biao', '講話很有禮貌嘛。'], ['biao', '啊你是在笑什麼？我現在是在跟你收錢欸。']]], ['until', 0],
     ['say', [['n', '房租一個月六千五，超商一小時九十五塊，大夜班多十塊。這些數字，他到現在都還記得。']]],
     ['ck'], ['go', 1290, '回到租屋處樓下'], ['boss', 'HW'], ['say', [['W', '才十七歲，就自己一個人住外面喔？你爸媽咧？'], ['me', '他們……比較忙。'], ['H', '當初就講好住半年，你才住四個月，押金是不能退的。'], ['me', '可是我一個月前就有跟您說了……'], ['W', '唉唷，老公你看，他還在笑。'], ['n', '予安並不想笑，可是臉上的笑就是放不下來。']]],
     ['until', .55], ['say', [['H', '不然你去告啊。'], ['W', '你叫你家大人來跟我講啦，跟小孩子講不清楚。'], ['n', '予安聽到很輕的一聲「喀」。臉上那張笑著的面具，裂開了。'], ['me', '那是我上了四個月大夜班，才存下來的。'], ['me', '還我。']]],
@@ -55,7 +55,7 @@ const CHAP = [
 
   { n: '第二章', t: '失物招領', stage: 1, x: 80, own: [0, 1], steps: [
     ['say', [['n', '學校的圍牆好像變矮了，書包倒是一樣重。'], ['bc', '二年四班林予安同學，二年四班林予安同學，請到教務處領回失物。'], ['me', '這麼晚了，怎麼還有人在廣播。']]],
-    ['ck'], ['go', 300, '穿過走廊'], ['learn', 'charge'], ['ck'], ['learn', 'turn'], ['ck'], ['learn', 'turn2'], ['ck'], ['learn', 'relay'], ['ck'], ['learn', 'ward'], ['ck'], ['tip', '胸口有裂光的影子，用同一種顏色的情緒去打，會特別痛'], ['wave', 'c2k'], ['go', 420, '走廊上有一張桌子'], ['say', [['n', '他的桌子被搬到走廊上，桌面用立可白寫滿了字。'], ['n', '不知道是誰拿了一本課本蓋在上面，剛好把那些字全部遮住。'], ['me', '……反正也擦不掉，蓋著就好了。']]], ['wave', 'k2cd'], ['wave', 'j!c2k1'],
+    ['ck'], ['go', 300, '穿過走廊'], ['learn', 'charge'], ['ck'], ['learn', 'turn'], ['ck'], ['learn', 'turn2'], ['ck'], ['learn', 'relay'], ['ck'], ['learn', 'ward'], ['ck'], ['tip', '有些影子的胸口，裂著不同顏色的光'], ['wave', 'c2k'], ['go', 420, '走廊上有一張桌子'], ['say', [['n', '他的桌子被搬到走廊上，桌面用立可白寫滿了字。'], ['n', '不知道是誰拿了一本課本蓋在上面，剛好把那些字全部遮住。'], ['me', '……反正也擦不掉，蓋著就好了。']]], ['wave', 'k2cd'], ['wave', 'j!c2k1'],
     ['ck'], ['go', 700, '往福利社走'], ['boss', 'Z'], ['say', [['Z', '欸，林予安，你在笑什麼？'], ['me', '我沒有在笑。'], ['Z', '上次那桶水倒在你身上，你也是在笑。很噁心欸。'], ['Z', '你哭一下是會怎樣？我們在賭你會不會哭，都賭一個學期了。']]], ['until', .5], ['say', [['Z', '幹嘛啦，不過是開個玩笑而已。'], ['me', '哪裡好笑？你講給我聽聽看。']]], ['until', 0],
     ['say', [['Z', '……你不爽幹嘛不早講。'], ['me', '我有講啊。'], ['me', '你們說我講話的樣子很好笑，還學給全班看。']]],
     ['npc', 'wen', 'wen', 958, 184, { fade: 1 }], ['go', 912, '保健室的燈亮著'], ['say', [['me', '您怎麼也在這裡？'], ['wen', '我一直都在附近啊。你慢慢走，我在後面跟著。'], ['wen', '剛剛那張桌子，課本是誰蓋的？'], ['me', '應該是我自己吧。'], ['wen', '你記得是你自己蓋的嗎？'], ['n', '予安想了一下。那本課本包著淡紫色的書套，裡面的筆記也不是他的字。'], ['me', '……那不是我的課本。我那時候怎麼會沒發現。'], ['wen', '沒關係，先記著，之後再想。']]],
@@ -74,7 +74,7 @@ const CHAP = [
     ['ck'], ['go', 1240, '往走廊走'], ['wave', 'v2!l3j'], ['go', 1440, '你的房間'], ['say', [['n', '房間比印象中小很多。天花板上，還貼著那些會發光的星星。'], ['n', '床底下有個餅乾盒，裡面收著一支用日曆紙摺的風車。']]],
     ['npc', 'gran', 'gran', 1500, 186, { fade: 1 }], ['wait', 40], ['say', [['gran', '予安仔，你躲在這裡做什麼？'], ['gran', '走，頂樓風比較大，阿嬤帶你去玩風車。'], ['n', '那天沒有下雨。他在頂樓跑了好幾圈，笑到肚子痛。'], ['n', '沒有人叫他小聲一點。'], ['me', '……我都忘記，有過這件事了。'], ['gran', '憨孫，收得那麼好，收到連自己都找不到。']]],
     ['give', 3], ['bye', 'gran'], ['ck'], ['learn', 'sky'], ['ck'], ['learn', 'four4'], ['ck'], ['wave', 'v4l!v4o'], ['wave', '!l1j4!v3m'],
-    ['ck'], ['go', 640, '客廳的電視還開著'], ['boss', 'A'], ['say', [['A', '你看看現在幾點了？'], ['n', '爸爸一站起來，整個客廳都暗了。在予安的印象裡，他一直都是這麼高。'], ['A', '我在跟你講話，你那是什麼臉？'], ['me', '沒有啊。'], ['A', '還敢頂嘴。我數到三。']]], ['tip', '數到三之前離開圈圈，或是在「三」的那一刻閃過去'],
+    ['ck'], ['go', 640, '客廳的電視還開著'], ['boss', 'A'], ['say', [['A', '你看看現在幾點了？'], ['n', '爸爸一站起來，整個客廳都暗了。在予安的印象裡，他一直都是這麼高。'], ['A', '我在跟你講話，你那是什麼臉？'], ['me', '沒有啊。'], ['A', '還敢頂嘴。我數到三。']]], ['tip', '小時候聽他數數，總是不知道該往哪裡躲', 2],
     ['until', .67], ['do', () => { const e = foes.find(f => f.ty === 'A'); if (e) { e.sc = 1.38; e.ph3 = 1; } addNpc('mom', 'mom', 900, 174, { fade: 1 }); }], ['say', [['mom', '予安，你跟爸爸說聲對不起就好了。'], ['me', '媽，我那時候才八歲。'], ['me', '我連自己做錯了什麼都不知道。'], ['mom', '忍一下就過去了。媽媽也都是這樣忍過來的。']]], ['ck2'], ['nag', 1],
     ['until', .34], ['nag', 0], ['do', () => { const e = foes.find(f => f.ty === 'A'); if (e) { e.sc = 1.04; e.ph3 = 2; } }], ['say', [['A', '我把你養到這麼大——'], ['me', '對啊。'], ['me', '我已經長大了。'], ['n', '予安這時候才發現，爸爸的個子只到他的眉毛。']]], ['ck2'], ['until', 0],
     ['npc', 'dad', 'A', 505, 146, { fade: 1, pose: 'n_sit', dir: 1, sc: 1 }], ['go', 580, '他坐在沙發上'], ['say', [['A', '……電鍋裡有飯。'], ['n', '爸爸沒有道歉。那句話予安等了二十年，今天也沒有等到。'], ['me', '我不餓。'], ['me', '我也沒有在等你講那句話了。']]],
@@ -85,7 +85,7 @@ const CHAP = [
     ['say', [['n', '牆上掛著四張面具。他一直以為，那是診所的裝飾品。'], ['dr', '那是你做的。那時候你說講不出來，我們就先動手做東西。'], ['dr', '四張都在這裡了。中間還空著一個位置，你記得是要放什麼的嗎？'], ['me', '……不記得。']]],
     ['go', 894, '看看中間的位置'], ['bye', 'dr'],
     ['say', [['n', '那裡掛著一面鏡子。鏡子裡的他，臉上什麼表情都沒有。'], ['n', '予安沒有動。鏡子裡的那個人，卻先動了。']]], ['wet', 1], ['dark', .3], ['sfx', 'thunder'], ['wear'], ['ck'],
-    ['boss', 'M'], ['say', [['M', '都可以。'], ['me', '你每次都這樣講。'], ['M', '這樣比較快啊，別人就不會一直問下去。'], ['n', '那是他自己的聲音，聽起來卻像在念別人的事。']]], ['need', 0], ['tip', '看他頭上浮著哪一張面具，就換成那一張去打他'],
+    ['boss', 'M'], ['say', [['M', '都可以。'], ['me', '你每次都這樣講。'], ['M', '這樣比較快啊，別人就不會一直問下去。'], ['n', '那是他自己的聲音，聽起來卻像在念別人的事。']]], ['need', 0], ['tip', '他頭上的那張面具，好像在等什麼'],
     ['until', .75], ['say', [['n', '他笑了，嘴角抬到剛剛好的高度。予安以前常常對著鏡子練這個。'], ['M', '你看，很好用吧。'], ['me', '嗯，我知道。很多時候都是靠你撐過去的。'], ['M', '那你幹嘛還要換？'], ['me', '我沒有要換掉你。只是一直都靠你一個人，太累了。']]], ['need', 1], ['ck2'],
     ['until', .5], ['say', [['n', '他握著拳頭，握到手在抖。'], ['M', '生氣沒有用啊，爸只會更大聲。'], ['me', '對，那時候是沒有用。'], ['me', '可是你又沒有做錯什麼。你只是，還太小了。']]], ['need', 2], ['ck2'],
     ['until', .25], ['wet', 0], ['say', [['n', '他的臉濕了。'], ['n', '予安抬頭看了一下，天花板是乾的。'], ['M', '……哭的話，他們就贏了。'], ['me', '已經沒有人在跟你比了。'], ['me', '他們早就畢業了。']]], ['need', 3], ['ck2'],
@@ -141,17 +141,17 @@ function stTick() {
     case 'wear': p.bare = false; own2ui(); changeMask(0, false); p.pm = 1; return next();
     case 'scene': useStage(s[1]); foes = []; npcs = []; fx = []; setupProps(); p.x = s[2]; p.dir = 1; p.run = 0; cam = 0; ST.card = { k: 'chap', a: s[3], b: s[4], t: 0 }; return next();
     case 'nag': ST.nag = s[1]; return next();
-    case 'tip': ST.tip = s[1]; ST.tipT = 620; return next();
+    case 'tip': if (SC.fall < (s[2] || 0)) return next(); ST.tip = s[1]; ST.tipT = 620; return next(); // s[2]：倒下這麼多次以後才提示
     case 'mus': ST.mus = s[1]; return next();
     case 'rain': ST.rn = s[1]; setAmb(); return next();
     case 'learn': return lesson(s[1], init, next);
     case 'quiet': ST.mute = 1; setAmb(); return next();
     case 'wait': if (init) ST.wait = s[1]; if (--ST.wait <= 0) next(); return;
-    case 'ck': case 'ck2': ST.ck = { sc: cpSc(SC), gr: gR, i: ST.i + 1, own: ST.own.slice(), bare: p.bare, x: p.x, dark: ST.dark, m: p.m, nag: ST.nag, npcs: npcs.filter(n => !n.bye).map(n => [n.id, n.ty, n.x, n.z, { dir: n.dir, pose: n.pose, sc: n.sc }]), foes: s[0] === 'ck2' ? foes.filter(e => e.boss && e.hp > 0).map(e => ({ ty: e.ty, ek: e.ek, hp: e.hp, max: e.max, sc: e.sc, ph3: e.ph3, rage: e.rage, need: e.need })) : null, wet: ST.wet }; return next();
+    case 'ck': case 'ck2': ST.dl = 0; ST.ck = { sc: cpSc(SC), gr: gR, i: ST.i + 1, own: ST.own.slice(), bare: p.bare, x: p.x, dark: ST.dark, m: p.m, nag: ST.nag, npcs: npcs.filter(n => !n.bye).map(n => [n.id, n.ty, n.x, n.z, { dir: n.dir, pose: n.pose, sc: n.sc }]), foes: s[0] === 'ck2' ? foes.filter(e => e.boss && e.hp > 0).map(e => ({ ty: e.ty, ek: e.ek, hp: e.hp, max: e.max, sc: e.sc, ph3: e.ph3, rage: e.rage, need: e.need })) : null, wet: ST.wet }; return next();
     case 'go': if (init) { ST.goal = [s[1], s[2]]; ST.gd = Math.sign(s[1] - p.x) || 1; } if (p.y <= 0 && !p.mv && ((p.x - s[1]) * ST.gd >= 0 || Math.abs(p.x - s[1]) < 12)) { ST.goal = null; next(); } return;
-    case 'wave': if (init) { sfx('wave'); p.hp = Math.min(100, p.hp + 20); parseWave(s[1]).forEach((w, i) => { addFoe(clamp(i % 2 && cam > 60 || cam > WORLD - W - 60 ? cam - 28 - i * 14 : cam + W + 28 + i * 14, 20, WORLD - 20), rnd(184, 246), w.ty); setEm(foes[foes.length - 1], w); }); foes.forEach(e => { if (e.ty === 'l') e.nagL = ['都是一家人', '他也是為你好', '不要想太多', '你要懂事']; }); return; } if (!foes.length && ++ST.wait > 34) { ST.wait = 0; gain(1); next(); } return;
-    case 'elite': p.hp = Math.min(100, p.hp + 35); { const e = stSpawn('', s[1]); if (e.ty === 'v') e.nagL = ['都是一家人', '他也是為你好', '小孩子不懂', '不要亂講']; if (s[2]) [...s[2]].forEach(ty => stSpawn(ty)); } sfx('wave'); ST.wait = 0; ST.hold = 46; return next();
-    case 'boss': p.hp = Math.min(100, p.hp + 50); [...s[1]].forEach(ty => stSpawn(ty)); sfx('wave'); ST.hold = 46; return next();
+    case 'wave': if (init) { sfx('wave'); p.hp = Math.min(100, p.hp + (opt.easy ? 25 : 12)); parseWave(s[1]).forEach((w, i) => { addFoe(clamp(i % 2 && cam > 60 || cam > WORLD - W - 60 ? cam - 28 - i * 14 : cam + W + 28 + i * 14, 20, WORLD - 20), rnd(184, 246), w.ty); setEm(foes[foes.length - 1], w); }); foes.forEach(e => { if (e.ty === 'l') e.nagL = ['都是一家人', '他也是為你好', '不要想太多', '你要懂事']; }); return; } if (!foes.length && ++ST.wait > 34) { ST.wait = 0; gain(1); next(); } return;
+    case 'elite': p.hp = Math.min(100, p.hp + 28); { const e = stSpawn('', s[1]); if (e.ty === 'v') e.nagL = ['都是一家人', '他也是為你好', '小孩子不懂', '不要亂講']; if (s[2]) [...s[2]].forEach(ty => stSpawn(ty)); } sfx('wave'); ST.wait = 0; ST.hold = 46; return next();
+    case 'boss': p.hp = Math.min(100, p.hp + 45); [...s[1]].forEach(ty => stSpawn(ty)); sfx('wave'); ST.hold = 46; return next();
     case 'until': { const B = foes.filter(e => e.boss || e.elite); if (s[1]) { if (init) B.forEach(e => e.floor = Math.round(e.max * Math.max(.02, s[1] - .08))); const h = B.reduce((a, e) => a + Math.max(0, e.hp), 0), m = B.reduce((a, e) => a + e.max, 0); if (h <= m * s[1] && !p.held && p.stop <= 0) { B.forEach(e => e.floor = 0); calm(); next(); } } else if (!foes.length) { if (++ST.wait > 40) { ST.wait = 0; ST.nag = 0; next(); } } return; }
     case 'say': if (ST.hold > 0) { ST.hold--; for (const e of foes) { e.cool = 60; e.x += (clamp(p.x + (e.x > p.x ? 1 : -1) * (e.ty === 'W' ? 122 : 88), 30, WORLD - 30) - e.x) * .08; } return; } calm(); ST.talk = { L: s[1], i: 0, n: 0 }; openTalk(); return;
     case 'black': ST.talk = { L: s[1], i: 0, n: 0, black: 1 }; openTalk(); return;
