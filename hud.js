@@ -25,6 +25,7 @@ const peekMask = m => { // 換成 m 會接出什麼：複合情緒、派生，�
 };
 const DSC = ['', 'r', 'l', 'u', 'd'], DAR = { '': '', r: '→', l: '←', u: '↑', d: '↓' }, MSD = { r: 0, d: 1, l: 2, u: 3 }; let gdS = -1, gdRow = null, gdF = null, gdT = 0;
 const pxW = s => pixText(s, 12, '#ffffff', '#0a0e12', false, CUBIC, 400).width, fitN = (s, max) => { s = tr(s); if (pxW(s) <= max) return s; const cut = isEN ? s.split(' ') : [...s]; while (cut.length > 1 && pxW(cut.join(isEN ? ' ' : '') + '…') > max) cut.pop(); return cut.join(isEN ? ' ' : '') + '…'; };
+const GOLDC = { c: '#ffd76a', l: '#fff2c0', d: '#8a6420' }, armNear = () => foes.some(e => e.ar && e.hp > 0 && Math.abs(e.x - p.x) < 200); // 對方發金光：該用技了
 const gdK = new Map(); // 手機精簡版：剛消失的那幾行多留一下，才不會閃
 function guide(por) {
   if (!opt.guide || ST.ls || demo) return; const touch = document.body.classList.contains('touch'), E = EMO[p.m], g = p.y <= 0, mini = touch && por && !opt.full, two = touch && !por, now = inDir(), hurt = p.st === 'hurt' || p.st === 'down', can = !hurt && canCancel(), sw = !hurt && canSwitch(), KJ = touch ? tr('攻') : keyN('J'), KM = touch ? tr('變') : keyN('M');
@@ -36,9 +37,9 @@ function guide(por) {
   while (A.length < 5) A.push(null);
   // 技：原地那一招一定列出來；平常列出五個方向，打鬥中多列現在推的方向
   const S = [], seen = new Set(), hy = touch ? tr('技') : keyN('X');
-  if (!p.chg) for (const d of calm_ && !two ? DSC : now ? ['', now] : ['']) { const q = techOf(aimDir(d || null).c), ok = canPay(q.cost * BAR); if (seen.has(q.id)) continue; seen.add(q.id); S.push(row(DAR[d] + hy, q.n, { on: can && ok, rl: ok && q.t >= 3, cost: q.cost, ok, hot: ok && (q.t === 4 ? T % 10 < 7 : q.t === 3), c2: q.t === 4 && q.cost < 3 ? MV[q.id].mm : null })); }
+  if (!p.chg) for (const d of calm_ && !two ? DSC : now ? ['', now] : ['']) { const q = techOf(aimDir(d || null).c), ok = canPay(q.cost * BAR); if (seen.has(q.id)) continue; seen.add(q.id); S.push(row(DAR[d] + hy, q.n, { on: can && ok, rl: ok && q.t >= 3, cost: q.cost, ok, ...(armNear() ? { c: GOLDC } : {}), hot: ok && (armNear() ? T % 12 < 8 : q.t === 4 ? T % 10 < 7 : q.t === 3), c2: q.t === 4 && q.cost < 3 ? MV[q.id].mm : null })); }
   // 換面
-  for (const d of ['r', 'd', 'l', 'u']) { const m = MSD[d]; if (m === p.m || !ownM(m)) continue; const q = peekMask(m); B.push(row(KM + DAR[d], q.n, { on: sw, rl: q.k, c: EMO[m], hot: q.k ? T % 8 < 5 : q.d && sw && p.hit > 0 && p.hs <= 15 })); }
+  for (const d of ['r', 'd', 'l', 'u']) { const m = MSD[d]; if (m === p.m || !ownM(m)) continue; const q = peekMask(m); B.push(row(KM + DAR[d], q.n, { on: sw, rl: q.k, c: EMO[m], hot: cueOn() && m === CUE.m ? T % 14 < 9 : q.k ? T % 8 < 5 : q.d && sw && p.hit > 0 && p.hs <= 15 })); }
   if (gdS !== serial) { gdS = serial; const hitR = gdRow && p.mv && gdRow.find(q => q && q.n === p.mv.n); gdF = hitR ? hitR.k : null; gdT = 10; } else if (gdT > 0) gdT--; gdRow = [...A, ...S, ...B]; let cols = two ? [A, [...S, ...B]] : [[...A, ...S, ...B]];
   if (mini) { // 手機直式只在接得到接力、收尾技、複合情緒的時候，才列出那一兩行
     for (const q of [...S, ...B]) if (q.rl) gdK.set(q.k, { q, t: T }); for (const [k, v] of gdK) if (T - v.t > 18 || T < v.t || v.q.c === E) gdK.delete(k); const L = [...S, ...B].map(q => gdK.has(q.k) ? gdK.get(q.k).q : null).filter(Boolean).slice(0, 4); if (!L.length) return; cols = [L]; }
@@ -52,7 +53,7 @@ function guide(por) {
 const RAD = [[0, 47, -4], [1, 0, 44], [2, -47, -4], [3, 0, -46]]; let radT = 0;
 function radial() {
   const on = held.M && T - MT > 4 && !paused; radT = clamp(radT + (on ? 1 : -2), 0, 6); if (!radT) return; const k = radT / 6, dv = derive() && canSwitch(), X = clamp(SX(p.x), 72, W - 72), Y = clamp(SY(p) - 25, 78, 196);
-  for (const [m, dx, dy] of RAD) { if (!ownM(m)) continue; const cur = m === p.m, x = X + dx * k, y = Y + dy * k; hx.globalAlpha = k * (cur ? .4 : 1); hx.drawImage(NOH[m], Math.round(x - 16), Math.round(y - 18)); if (dv && !cur && k === 1 && !locked('t' + p.m + m)) wrapT(MV['t' + p.m + m].n, 62).forEach((s, i, L) => hText(s, x, Math.min(y + 17, VH - 16 - (L.length - 1) * 11) + i * 11, EMO[m].l, .5)); } hx.globalAlpha = 1;
+  for (const [m, dx, dy] of RAD) { if (!ownM(m)) continue; const cur = m === p.m, x = X + dx * k, y = Y + dy * k; hx.globalAlpha = k * (cur ? .4 : 1); { const z = !cur && T - CUE.t < 240 && m === CUE.m ? 1.12 + Math.sin(T * .3) * .12 : 1; hx.drawImage(NOH[m], Math.round(x - 16 * z), Math.round(y - 18 * z), Math.round(32 * z), Math.round(36 * z)); } if (dv && !cur && k === 1 && !locked('t' + p.m + m)) wrapT(MV['t' + p.m + m].n, 62).forEach((s, i, L) => hText(s, x, Math.min(y + 17, VH - 16 - (L.length - 1) * 11) + i * 11, EMO[m].l, .5)); } hx.globalAlpha = 1;
 }
 let hpHit = 0, hpPrev = 100, tgA = 0, shPrev = -1, shT = 0;
 function drawHUD() {

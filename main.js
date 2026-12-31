@@ -115,7 +115,7 @@ function render() {
   }
   inkLayer(shots.filter(s => s.k !== 'bottle' && !(s.k === 'wave') && SX(s.x) > -120 && SX(s.x) < W + 120), s => SH[s.k](s));
   const air = fx.filter(f => !ground(f)); for (const f of air) if (!inked(f) && !/num|word|wave|glint/.test(f.k)) FX[f.k](f); inkLayer(air.filter(inked), f => FX[f.k](f)); inkLayer(air.filter(f => f.k === 'glint'), f => FX.glint(f)); for (const f of air) if (/num|word/.test(f.k)) FX[f.k](f);
-  drawFalling(); if (RF.m < 1) drawFront(); rfFront(); eyeTrail(); if (p.chg) chargeBar(); if (scene !== 'title') propLabel(); if (opt.box) boxes(); if (!INDOOR || ST.wet) rain(true); cx.setTransform(1, 0, 0, 1, 0, 0); bloom();
+  drawFalling(); if (RF.m < 1) drawFront(); rfFront(); drawCue(); eyeTrail(); if (p.chg) chargeBar(); if (scene !== 'title') propLabel(); if (opt.box) boxes(); if (!INDOOR || ST.wet) rain(true); cx.setTransform(1, 0, 0, 1, 0, 0); bloom();
   if (flashA > .02) { cx.globalAlpha = Math.min(.6, flashA); cx.fillStyle = flashC; cx.fillRect(0, 0, W, VH); cx.globalAlpha = 1; }
   for (const f of fx) if (f.k === 'wave') { const c = pixText(f.s, isEN ? 26 : f.s.length > 5 ? 32 : 40, '#ffffff', '#1a1d3a'), a = f.t < 8 ? (8 - f.t) * 12 : f.t > 66 ? (66 - f.t) * 14 : 0; cx.drawImage(c, Math.round(W / 2 - c.width / 2 + a), 90); }
   if (scene !== 'title') { offscreen(); if (hurtT > 0 || p.hp < 26) { const a = Math.max(hurtT / 24 * .5, p.hp < 26 ? .18 + Math.sin(T * .12) * .08 : 0); for (let i = 0; i < 14; i++) { cx.globalAlpha = a * (1 - i / 14); cx.fillStyle = '#c0242c'; cx.fillRect(i, 0, 1, VH); cx.fillRect(W - 1 - i, 0, 1, VH); } cx.globalAlpha = 1; } }
@@ -188,7 +188,7 @@ function hud() {
   const E = EMO[p.m]; if (shown !== p.m) { shown = p.m; nSw++; document.body.style.setProperty('--e', E.c); document.body.style.setProperty('--ed', E.d); maskCv(p.m, $('face')); brush($('emo'), E.n, 20, 1.34); skin(p.m); set($('role'), LIST[p.m].s); }
   sty($('hp'), '--v', (p.hp / 100).toFixed(3)); sty($('mp'), '--v', (p.mp / 100).toFixed(2)); tog($('mp'), 'no', p.noMp > 0);
   const dv = derive() && canSwitch();
-  tog($('bM'), 'hot', dv); set($('mL'), nSw < 3 ? '按住換面' : '');
+  tog(document.querySelector('#btns .x'), 'gold', scene !== 'title' && !!p && armNear()); tog($('bM'), 'hot', dv || scene === 'battle' && !!p && cueOn()); set($('mL'), nSw < 3 ? '按住換面' : '');
   set($('jL'), p.chg ? '蓄力 ' + chgLv() : p.pd > 0 || p.y <= 0 && p.fin && !p.chd && (p.hit || T - (p.lastHT ?? -99) < 44) ? '追擊' : '');
   const live = combo.n > 0, C = live ? combo : lcT > 0 ? lastCombo : null; if (!live && lcT > 0) lcT--; tog($('combo'), 'show', !!C && C.n > 0); if (C) { set($('cn'), '' + C.n); set($('cd'), C.dmg + ' 傷害'); sty($('cn'), '--s', combo.pop > 0 ? (1 + combo.pop * (combo.hv ? .026 : .014)).toFixed(3) : '1'); sty($('combo'), '--r', combo.pop > 5 && combo.hv ? '-5deg' : '0deg'); tog($('combo'), 'end', !live); const ms = EMO.map((_, i) => C.masks.has(i) ? 1 : 0).join(''); if ($('cm')._s !== ms) { $('cm')._s = ms; $('cm').innerHTML = EMO.map((e, i) => `<u style="background:${C.masks.has(i) ? e.c : '#ffffff22'}"></u>`).join(''); } }
   const cx_ = $('cx'), cq = C && C.cx && T - C.cxT < 150 ? C.cx : ''; if (cx_._v !== cq) { cx_._v = cq; cx_.textContent = cq; if (cq) { cx_.style.setProperty('--a', EMO[C.cxM[0]].c); cx_.style.setProperty('--b', EMO[C.cxM[C.cxM.length - 1]].c); cx_.classList.remove('in'); void cx_.offsetWidth; cx_.classList.add('in'); } }
