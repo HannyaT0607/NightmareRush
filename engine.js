@@ -61,6 +61,7 @@ const emo = m => [EMO[m].c, EMO[m].l, EMO[m].d, '#ffffff'];
 /* 打擊回饋
    定格 HS：輕擊 0.08 秒，中擊 0.15 秒，重擊 0.27～0.45 秒，連打型小招維持短定格才不會拖
    震動有預算：小於 2.5 不晃；0.45 秒內連續觸發會大幅減弱；閃光至少間隔半秒 */
+const slowK = () => slowF + (1 - slowF) * .2; // 慢動作統一提速一點
 const HS = s => s <= 3 ? 3 : s <= 5 ? 5 : s < 9 ? s + 2 : Math.min(27, Math.round(s * 1.2 + 5));
 let camL = 0, impF = 0, impT = -99; // 重擊的「衝擊格」：背景瞬間壓黑，只留人和刀口
 let shkT = -99, flT = -99, shkP = 0, camX = 0, camVX = 0, zoom = 0, power = { v: 1 }; // power：玩家設定的震動強度 0～1
@@ -156,9 +157,10 @@ function act() { // 依優先順序處理輸入緩衝
     if (b.m === p.m || !ownM(b.m)) { buf.M = null; }
     else { buf.M = null; const tr = derive(), t0 = b.t0 ?? b.t, pf = tr && p.hitAt > 0 && (t0 <= p.hitAt ? t0 >= p.hitAt - 7 : (b.hs ?? 99) <= 15); p.swOk = pf && (b.n ?? 1) === 1; changeMask(b.m, tr, pf); return true; }
   }
-  if (p.chg) { if ((b = fresh('L', 10))) { buf.L = null; p.mv = null; p.st = 'free'; roll(); return true; } return false; }
+  if (p.rcd > 8) buf.L = null; // 剛閃完有一小段空窗，狂按不會接著滾
+  if (p.chg) { if (!(p.rcd > 0) && (b = fresh('L', 10))) { buf.L = null; p.mv = null; p.st = 'free'; roll(); return true; } return false; }
   if ((b = fresh('L', 14)) && p.st !== 'roll' && !p.held) { // 閃：出招途中也能閃，空中是衝刺
-    if (p.y <= 0) { if (!p.mv || p.t >= 3 || canCancel()) { buf.L = null; roll(); return true; } }
+    if (p.y <= 0) { if (!(p.rcd > 0) && (!p.mv || p.t >= 3 || canCancel())) { buf.L = null; roll(); return true; } }
     else if (canCancel()) { const max = (p.m === 3 ? 2 : 1) + (has('l2') ? 2 : 0); buf.L = null; if (p.dashes < max) { p.dashes++; if (held.l) p.dir = -1; if (held.r) p.dir = 1; begin('lad'); p.vx = p.dir * 6.2; p.vy = 1.6; return true; } } }
   if (!canCancel()) return false;
   const K = KIT[p.m], g = p.y <= 0, mv = p.mv;
@@ -265,7 +267,7 @@ function updPlayer() {
     p.t++; if (p.y <= 0) p.vx *= .86; if (p.st === 'hurt' && p.t > 20) p.st = 'free'; if (p.st === 'down' && p.y <= 0 && p.t > 44) { p.st = 'free'; p.inv = 40; } if (p.st === 'down' && p.y > 0) p.t = Math.min(p.t, 10);
   } else if (!act()) {
     if (p.mv) stepMove();
-    else if (p.st === 'roll') { p.t++; const q = p.t < 16 ? 4.6 : 2; p.vx = p.rx * q * (p.rz && p.rx ? .8 : 1); p.z += p.rz * q * .55; if (p.t > 23) { p.st = 'free'; p.link = 12; p.cur[12] = 0; } }
+    else if (p.st === 'roll') { p.t++; const q = p.t < 16 ? 4.6 : 2; p.vx = p.rx * q * (p.rz && p.rx ? .8 : 1); p.z += p.rz * q * .55; if (p.t > 23) { p.st = 'free'; p.rcd = p.pd > 0 ? 0 : 16; p.link = 12; p.cur[12] = 0; } }
     else {
       const K = KIT[p.m]; p.st = 'free'; if (p.run && ix !== p.run) p.run = 0;
       if (p.y <= 0) {
@@ -283,12 +285,13 @@ function updPlayer() {
   } else { p.jumps = 0; p.dashes = 0; p.ca = 0; p.auN = p.adN = p.afN = 0; }
   posePlayer();
   const o = p.mv && p.mv.open; p.open = lerp(p.open, (o && p.t >= o[0] && p.t <= o[1]) || (p.m === 2 && !p.mv && ((p.y > 0 && p.vy < 0))) ? 1 : 0, p.mv ? .45 : .25);
+  if (p.rcd > 0) p.rcd--;
   if (p.after > 0) { p.after--; if (p.after % 3 === 0 && p.J) ghosts.push(mkGhost(p.x, p.y, 13)); }
   if (p.glow && T % 3 === 0) add({ k: 'dot', x: p.x + rnd(-9, 9), y: p.y + rnd(4, 40), z: p.z - 1, vx: rnd(-.3, .3), vy: rnd(.4, 1.1), g: -.01, c: EMO[p.m].c, s: rnd(1, 2.6), life: rnd(16, 30) });
 }
 function mkGhost(x, y, life, gm = p.m) { const c = mkC(BW, BH), g = c.getContext('2d'); g.drawImage(p.cv, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = EMO[gm].c; g.fillRect(0, 0, BW, BH); return { c, x, y, z: p.z, dir: p.vd || p.dir, t: 0, life }; }
 function perfectDodge(e) { // 完美閃避：時間變慢，接著按攻會直接追到對方面前
-  if (T - (p.pdT ?? -99) < 50) return; p.pdT = T; p.pd = 70; p.pdE = e && e.hp > 0 ? e : null; slowT = 40; slowF = .35; p.mp = Math.min(100, p.mp + 20); p.inv = Math.max(p.inv, 24); scAdd('dodge', 200); if (bn('dodge')) p.hp = Math.min(100, p.hp + 8 * bn('dodge')); sfx('perfect'); ring(p.x, p.y + 28, p.z, '#ffffff', 58, 18, 1); ring(p.x, 0, p.z, EMO[p.m].c, 74, 20); add({ k: 'word', s: '閃過', x: p.x, y: p.y + 78, z: p.z, c: '#ffffff', life: 44 }); }
+  if (T - (p.pdT ?? -99) < 50) return; p.pdT = T; p.pd = 70; p.pdE = e && e.hp > 0 ? e : null; slowT = 40; slowF = .35; p.mp = Math.min(100, p.mp + 20); p.inv = Math.max(p.inv, 24); p.rcd = 0; scAdd('dodge', 200); if (bn('dodge')) p.hp = Math.min(100, p.hp + 8 * bn('dodge')); sfx('perfect'); ring(p.x, p.y + 28, p.z, '#ffffff', 58, 18, 1); ring(p.x, 0, p.z, EMO[p.m].c, 74, 20); add({ k: 'word', s: '閃過', x: p.x, y: p.y + 78, z: p.z, c: '#ffffff', life: 44 }); }
 function hurtPlayer(dmg, dir, heavy, e) {
   if (p.mv && p.mv.ctr && p.t >= p.mv.ctr[0] && p.t <= p.mv.ctr[1]) { p.dir = -dir; if (e) { e.st = 'hurt'; e.t = 0; e.stun = 40; } sfx('perfect'); slowT = 16; slowF = .3; flashA = .35; flashC = EMO[0].l; begin('jBx', { d: -dir }); fire('ctr', e); add({ k: 'word', s: '反擊', x: p.x, y: p.y + 74, z: p.z, c: EMO[0].l, life: 40 }); return; }
   if (p.inv > 0 && (p.st === 'roll' || p.mv && p.mv.id === 'lad') && !stBusy()) { perfectDodge(e); fire('evade', e); }
@@ -345,7 +348,7 @@ function updFoe(e) {
     if (e.mis) { if (--e.mis.t <= 0) e.mis = null; else for (const q of foes) if (q !== e && !e.mis.hit[q.id] && !/dead|down|held/.test(q.st) && Math.abs(q.x - e.x) < 24 && Math.abs(q.z - e.z) < 18 && Math.abs(q.y - e.y) < 46) { e.mis.hit[q.id] = 1; if (e.burn > 0) q.burn = 200; strike(q, { dmg: 8, kx: 3.4, ky: 4, stop: 8, fl: 'k', dir: Math.sign(e.vx) || p.dir, m: p.m }); if (!e.mis) break; } }
     if (e.flo > 0) { e.flo--; e.vy += .16; } e.vy -= .235 + Math.min(.13, e.j * .0045); e.y += e.vy; e.vx *= .985; tg = P.air.slice(); tg[12] = clamp(-50 - e.vy * 9, -110, 10); r = .35;
     if (e.wall && Math.abs(e.vx) > 2.6 && (e.x + e.vx < left || e.x + e.vx > right)) { e.vx *= -.42; e.vy = 4.2; e.wall = 0; e.stop = 7; kick(7); sfx('boom'); ring(e.x, e.y + 24, e.z, '#dbe8ff', 40, 14, 1.3); burst(e.x, e.y + 24, e.z, 14, ['#dbe8ff', '#8fb0e8'], 4.5); }
-    if (e.y <= 0) { e.y = 0; kick(2); sfx('land', 0, e.x); burst(e.x, 1, e.z, 9, ['#9db4e8', '#dbe8ff'], 3.4, { a: Math.PI / 2, sp: 1.2 }); sfx('splash'); if (e.bomb) { e.bomb = 0; sfx('boom'); kick(10, .3, EMO[0].l); add({ k: 'fire', x: e.x, y: 16, z: e.z, r: 54, life: 22 }); for (let i = 0; i < 3; i++) ring(e.x, 0, e.z, i % 2 ? '#fff' : EMO[0].c, 50 + i * 20, 14 + i * 4); area(e.x, e.z, 70, { dmg: 16, ky: 6, stop: 10, m: 0 }, 40); return; } if (e.bnc) { e.bnc = 0; e.vy = 4.7; e.y = .1; ring(e.x, 0, e.z, '#dbe8ff', 34, 12); } else if (e.dying) { die(e); return; } else { e.st = 'down'; e.t = 0; e.vx *= .5; } }
+    if (e.y <= 0) { e.y = 0; kick(2); sfx('land', 0, e.x); burst(e.x, 1, e.z, 9, ['#9db4e8', '#dbe8ff'], 3.4, { a: Math.PI / 2, sp: 1.2 }); sfx('flop', 0, e.x); if (e.bomb) { e.bomb = 0; sfx('boom'); kick(10, .3, EMO[0].l); add({ k: 'fire', x: e.x, y: 16, z: e.z, r: 54, life: 22 }); for (let i = 0; i < 3; i++) ring(e.x, 0, e.z, i % 2 ? '#fff' : EMO[0].c, 50 + i * 20, 14 + i * 4); area(e.x, e.z, 70, { dmg: 16, ky: 6, stop: 10, m: 0 }, 40); return; } if (e.bnc) { e.bnc = 0; e.vy = 4.7; e.y = .1; ring(e.x, 0, e.z, '#dbe8ff', 34, 12); } else if (e.dying) { die(e); return; } else { e.st = 'down'; e.t = 0; e.vx *= .5; } }
   } else if (e.st === 'down') { e.vx *= .85; tg = P.lie; r = .5; if (e.t > 34) { tg = P.getup; r = .2; } if (e.t > 50) { e.st = 'idle'; e.t = 0; e.j = 0; e.otg = 0; e.inv = 10; e.cool = e.boss || e.elite ? rnd(6, 26) : rnd(24, 64); } }
   else if (e.st === 'atk') foeAttack(e, dx, dz, ad, (q, k) => { tg = q; r = k; });
   else if (e.st !== 'block') {

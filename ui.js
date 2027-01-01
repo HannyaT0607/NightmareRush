@@ -1,8 +1,11 @@
 // ui.js：像素介面素材。字級對齊裝置像素、毛筆字點陣化、按鈕與紙紋都在這裡產生
 const CUBIC = "'Cubic',\"PingFang TC\",\"Noto Sans TC\",sans-serif", BRUSH = "'Brush','Cubic',serif";
-function fitType() { // 俐方體是 12 單位一格，字級取 12/dpr 的整數倍才會銳利
+const UNI = `'Uni',${CUBIC}`;
+function fitType() { // 點陣字只有放大整數倍才銳利。大字用俐方體（12 格）；中文內文優先用 Unifont（16 格，筆畫多的字比較分得開），看螢幕密度挑最接近的一種
   const d = Math.max(1, window.devicePixelRatio || 1), S = document.documentElement.style, por = innerHeight > innerWidth, short = innerHeight < 480, fx = t => { let n = Math.max(1, Math.round(t * d / 12)); if (n * 12 / d < t * .85) n += d < 1.5 ? .5 : 1; return n * 12 / d; };
-  for (const [k, v] of [['fs', 15], ['fm', 17], ['fl', 24], ['fx', 36], ['fn', por ? 60 : short ? 48 : 84]]) S.setProperty('--' + k, fx(v) + 'px');
+  for (const [k, v] of [['fl', 24], ['fx', 36], ['fn', por ? 60 : short ? 48 : 84]]) S.setProperty('--' + k, fx(v) + 'px');
+  const near = (g, t) => Math.max(1, Math.round(t * d / g)) * g / d, err = g => [15, 17].reduce((a, t) => a + Math.abs(near(g, t) / t - 1), 0), uni = !isEN && near(16, 15) >= 14 && err(16) < err(12) + .3, big = innerWidth > 900 && innerHeight > 520, f = t => uni ? near(16, t) : fx(t);
+  S.setProperty('--fs', f(15) + 'px'); S.setProperty('--fm', f(17) + 'px'); S.setProperty('--tx', uni ? UNI : CUBIC); S.setProperty('--fd', big ? near(12, 22) + 'px' : f(17) + 'px'); S.setProperty('--td', big || !uni ? CUBIC : UNI); // 大螢幕的對白用大一級的字
 }
 const brushC = new Map();
 function brush(el, s, cell, k) { // 用遮罩上色，所以顏色能跟著 CSS 變

@@ -10,7 +10,6 @@ const BWARD = { H: [[.5, 1]], W: [[.35, 0]], Z: [[.55, 1], [.25, 0]], T: [[.5, 2
 function setEm(e, w) { if (w.m < 0 || !ownM(w.m)) return; if (w.ward) putWard(e, w.m, 3, 1); else { e.weak = w.m; e.ec = abgr(EMO[w.m].c); } }
 function putWard(e, m, n, quiet) {
   e.ward = m; e.wh = e.wm = n; e.wt = 0; if (quiet) return; sfx('wardup', 0, e.x); ring(e.x, e.y + 30, e.z, EMO[m].c, 60, 18, 1); burst(e.x, e.y + 30, e.z, 12, emo(m), 3);
-  if (ST.on && ownM(m) && p.m !== m) cue(m);
 }
 function wardMind(e) { // 頭目什麼時候張開護盾
   if (e.wt < 99) e.wt++; if (e.wbad > 0) e.wbad--; if (e.wgood > 0) e.wgood--; if (e.wkT > 0) e.wkT--; if (e.dz > 0) e.dz--;
@@ -19,7 +18,7 @@ function wardMind(e) { // 頭目什麼時候張開護盾
 const canWard = (e, a) => a.m === e.ward || a.env && a.stop >= 9;
 function wardHit(e, a) { // 回傳 true：這一下被護盾吃掉
   if (!(e.wh > 0)) return false; const X = e.x - a.dir * 14, Y = e.y + 32; e.flash = 0; combo.t = Math.max(combo.t, 40);
-  if (!canWard(e, a)) { e.stop = 2; e.vx = a.dir * .3; if (!(e.wbad > 6)) { sfx('shield', 0, e.x); burst(X, Y, e.z + 1, 4, ['#8d989a', '#c9ced0'], 2.6); } e.wbad = 12; if (T - (e.dull || -99) > 40) { e.dull = T; if (ownM(e.ward)) cue(e.ward); } return true; }
+  if (!canWard(e, a)) { e.stop = 2; e.vx = a.dir * .3; if (!(e.wbad > 6)) { sfx('shield', 0, e.x); burst(X, Y, e.z + 1, 4, ['#8d989a', '#c9ced0'], 2.6); } e.wbad = 12; if (T - (e.dull || -99) > 40) e.dull = T; return true; }
   const n = a.env && a.stop >= 9 || a.stop >= 9 || /^t\d/.test(a.id || '') ? 3 : a.stop >= 6 ? 2 : 1; e.wh -= n; e.wgood = 10; e.stop = 5; e.vx = a.dir * .8; combo.n++; combo.t = 62; combo.pop = 7; sfx('wardhit', 0, e.x); debris(X, Y, e.z, 4 + n, [EMO[e.ward].c, EMO[e.ward].l, EMO[e.ward].d], 3.4); add({ k: 'star', x: X, y: Y, z: e.z + 1, m: e.ward, r: 12 + n * 3, life: 11, a: rnd(TAU), dir: a.dir });
   if (e.wh <= 0) wardBreak(e, a); return true;
 }
@@ -57,11 +56,3 @@ function drawWard(e, X, front) { // 貼著身體的色殼＋環繞的碎片：�
 function drawDizzy(e, X) { if (!(e.dz > 0) || !e.J || e.st === 'dead') return; const h = e.J.head; for (let i = 0; i < 4; i++) { const a = T * .1 + i * TAU / 4, x = X + h[0] * e.dir + Math.cos(a) * 14, y = SY(e) - h[1] - 13 + Math.sin(a) * 4; pr(x - 1, y - 1, 5, 5, '#07090c'); pr(x + 1, y, 1, 3, '#ffe9a0'); pr(x, y + 1, 3, 1, '#ffe9a0'); } }
 function wardPips(q, x, y) { if (!(q.wh > 0)) return; const w = q.wm * 7 - 2, x0 = Math.round(x - w / 2); for (let i = 0; i < q.wm; i++) { hr(x0 + i * 7 - 1, y - 26, 7, 6, '#0a0e12'); hr(x0 + i * 7, y - 25, 5, 4, i < q.wh ? EMO[q.ward].c : '#2b363c'); } }
 
-/* 還沒教過護盾以前（第一章），用錯面具時頭上冒出需要的面具和方向，最多兩次；教過之後就不再提示 */
-const CUE = { m: 0, t: -999, n: 0 }, cueOn = () => T - CUE.t < 84 && T >= CUE.t && p.m !== CUE.m;
-function cue(m) { if (!ST.on || ST.ch !== 1 || CUE.n > 1 || cueOn()) return; CUE.n++; CUE.t = T; CUE.m = m; }
-function drawCue() {
-  if (!cueOn() || stBusy()) return; const u = T - CUE.t, E = EMO[CUE.m], a = Math.min(1, u / 8, (84 - u) / 20);
-  const d = Object.keys(DIRM).find(k => DIRM[k] === CUE.m), [vx, vy] = { r: [1, 0], l: [-1, 0], u: [0, -1], d: [0, 1] }[d], s = Math.round(Math.abs(Math.sin(u * .13)) * 3), X = clamp(Math.round(SX(p.x)), 40, W - 40), Y = Math.max(62, Math.round(SY(p) - 80)); cx.globalAlpha = a; cx.drawImage(NOH[CUE.m], X - 11, Y - 12, 21, 24);
-  const x = X + vx * (18 + s), y = Y + vy * (20 + s); for (const [o, c] of [[2, '#0a0e12'], [0, E.l]]) for (let i = 0; i < 7 + o; i++) { const h = 7 + o - i, t = i - 3 - (o >> 1); vx ? pr(x + vx * t, y - h + 1, 1, h * 2 - 1, c) : pr(x - h + 1, y + vy * t, h * 2 - 1, 1, c); } cx.globalAlpha = 1;
-}

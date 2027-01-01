@@ -397,7 +397,7 @@ const txtCache = new Map();
 function pixText(s, size, col, out, vert, fam = "'Brush','Cubic',serif", wt = 400) {
   s = tr(s);
   const k = [s, size, col, out, vert, fam].join('|'); let c = txtCache.get(k); if (c) return c;
-  const n = [...s], t = mkC(vert ? size + 6 : Math.ceil(size * n.length * 1.05) + 6, vert ? Math.ceil(size * 1.08 * n.length) + 8 : size + 8), x = t.getContext('2d', { willReadFrequently: true });
+  const n = [...s], t = mkC(vert ? size + 6 : Math.ceil(size * n.length * 1.15) + 6, vert ? Math.ceil(size * 1.08 * n.length) + 8 : size + 8), x = t.getContext('2d', { willReadFrequently: true });
   x.font = `${wt} ${size}px ${fam}`; x.textBaseline = 'top'; x.fillStyle = '#fff';
   if (!vert) t.width = Math.min(t.width, Math.ceil(x.measureText(s).width) + 6), x.font = `${wt} ${size}px ${fam}`, x.textBaseline = 'top', x.fillStyle = '#fff';
   if (vert) n.forEach((ch, i) => x.fillText(ch, 3, 3 + i * size * 1.08)); else x.fillText(s, 3, 3);

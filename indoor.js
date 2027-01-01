@@ -85,7 +85,7 @@ function buildHome() {
   for (let i = 0; i < 9000; i++) { const y = r() * fh; F(['#a59c8450', '#4a443850', '#8f5a4a40', '#c9c2ac40', '#5f6b6440'][r() * 5 | 0], r() * WORLD, y, 1 + r() * 3 * (y / fh + .4), 1); } for (let j = 0, y = 12; y < fh; j++) { F('#3f392c50', 0, y, WORLD, 1); y += 20 + j * 7; } for (let a = 40; a < WORLD; a += 66) for (let y = 0; y < fh; y++) F('#3f392c45', a - y * .25, y, 1, 1);
   for (let y = 0; y < fh; y++) F('#4c50496a', 0, y, 334 - y * .25, 1); for (const [a, c] of [[628, '#fff0c0'], [1020, '#eef0d8'], [1556, '#fff0b8'], [1234, '#ffdf94']]) for (let k = 0; k < 7; k++) { y0.globalAlpha = .035; F(c, a - 70 - k * 8, k * 7, 140 + k * 16, 9); } y0.globalAlpha = 1;
   for (let k = 0; k < 4; k++) { y0.save(); y0.globalAlpha = .05; y0.translate(0, fh * .92 + k * 5); y0.scale(1, -fh * (1 + k * .05) / HORIZON); y0.drawImage(bgNear, 0, 0); y0.restore(); } grad(0, fh - 46, WORLD, 46, '#1c1a1600', '#1c1a1690');
-  bgFront = mkC(2300, VH); gx = bgFront.getContext('2d'); const D0 = '#1a1612', D1 = '#29231b'; for (const a of [520, 1260, 1790]) { F(D0, a, 0, 20, VH); F(D1, a, 0, 3, VH); } for (let q = 0; q < 16; q++) for (let y = 0; y < 46 + Math.sin(q * 1.3) * 12; y += 5) F(q % 2 ? D0 : D1, 1282 + q * 8, y, 3, 4); for (const a of [120, 900, 1560]) { F(D0, a, 242, 90, 30); F(D1, a, 242, 90, 3); }
+  bgFront = mkC(2300, VH); gx = bgFront.getContext('2d'); const D0 = '#1a1612', D1 = '#29231b'; for (const a of [120, 900, 1560]) { F(D0, a, 242, 90, 30); F(D1, a, 242, 90, 3); }
 }
 
 /* 終章：診間。左邊候診、中間晤談、右邊是桌椅與窗 */

@@ -42,15 +42,15 @@ const flame = (f, d, cr, fl) => { let r = 0; const w = s => (r += ((Math.random(
 const SND = {
   swing0: [0.32, .05, 3, () => N_(B_(.16), 0, .15, { f: [700 + Math.random() * 300, 3900, 1500], q: 1.6, a: .04, k: 1.6 })],
   swing1: [0.44, .1, 2, () => { const b = B_(.34); N_(b, 0, .32, { f: [190, 1500, 380], q: 1.5, a: .09, k: 1.4 }); N_(b, .04, .2, { f: [2200, 3600], g: .14, a: .06, k: 2 }); return b; }],
-  // 打擊：喜＝木、怒＝重鼓與火星、哀＝水、樂＝風切
-  hit00: [.36, .02, 4, () => M_(punch(B_(.09), 0), 0, clack(1250 + Math.random() * 200), .26)],
-  hit01: [.95, .32, 2, () => { const b = punch(B_(.6), 1); M_(b, 0, clack(700), .7); return M_(b, .014, [[380, .07, .5]]); }],
-  hit10: [.4, .03, 4, () => { const b = punch(B_(.12), 0); O_(b, 0, .1, { f: [210, 110], g: .8, k: 4 }); return CL(b, 1.6); }],
-  hit11: [1, .42, 2, () => { const b = punch(B_(.9), 1); taiko(b, .01, 54, 1.2, .7); CL(b, 1.7); return CR(b, .08, .6, 60, .16); }],
-  hit20: [.36, .04, 4, () => { const b = punch(B_(.12), 0); return N_(b, 0, .09, { f: [4600, 2600], g: .5, k: 4 }); }],
-  hit21: [.92, .36, 2, () => { const b = punch(B_(.65), 1); return N_(b, .01, .5, { f: [4200, 500], g: .8, k: 4 }); }],
-  hit30: [.36, .02, 4, () => { const b = punch(B_(.1), 0); return N_(b, 0, .06, { f: [4900, 4900], ty: 'hp', g: .28, k: 5 }); }],
-  hit31: [.9, .32, 2, () => { const b = punch(B_(.55), 1); return N_(b, 0, .34, { f: [4900, 900], q: 2, g: .9, k: 4 }); }],
+  // 打擊：四張面具用不同的材質，閉著眼睛也分得出來。喜＝木頭「叩」、怒＝低鼓「咚」帶火星、哀＝水「啵」、樂＝竹片「啪」加風
+  hit00: [.4, .05, 5, () => { const f = 820 + Math.random() * 160, b = M_(B_(.16), 0, [[f, .026, 1], [f * 1.52, .018, .6], [f * 2.7, .008, .4]]); N_(b, 0, .01, { f: [5200, 3000], g: .8, k: 2 }); O_(b, 0, .05, { f: [330, 200], g: .5, k: 4 }); return CL(b, 1.3); }],
+  hit01: [.95, .32, 3, () => { const b = punch(B_(.6), 1); M_(b, 0, [[540, .07, 1.5], [815, .05, 1], [1460, .02, .6]]); M_(b, .05, clack(980), .7); tsuzumi(b, .01, 240 + Math.random() * 40, .9); return CL(b, 1.4); }],
+  hit10: [.46, .06, 5, () => { const b = B_(.2); O_(b, 0, .16, { f: [190 + Math.random() * 30, 62], c: 2, g: 1.3, k: 4 }); N_(b, 0, .05, { f: [1300, 380], ty: 'lp', g: 1, k: 3 }); CL(b, 2.2); return CR(b, .02, .13, 130, .2, 1500, 4200); }],
+  hit11: [1, .42, 3, () => { const b = punch(B_(1), 1); taiko(b, .01, 50 + Math.random() * 8, 1.4, .75); N_(b, .03, .6, { f: [260, 1100, 200], ty: 'lp', g: .7, a: .05, k: 2.6 }); CL(b, 2); return CR(b, .06, .75, 90, .2); }],
+  hit20: [.4, .12, 5, () => { const f = 420 + Math.random() * 160, b = O_(B_(.2), 0, .11, { f: [f, f * 2.3], c: .7, g: 1, k: 3.4 }); N_(b, 0, .09, { f: [2600, 900], q: 1.2, g: .6, k: 4 }); return DR(b, .03, .1, 2, .35); }],
+  hit21: [.92, .42, 3, () => { const b = B_(.9); O_(b, 0, .4, { f: [210, 44], c: 2, g: 1.2, k: 4 }); N_(b, 0, .62, { f: [3600, 420], g: 1.2, k: 3.2 }); O_(b, .05, .2, { f: [260, 620], c: .6, g: .6, k: 3 }); CL(b, 1.6); return DR(b, .12, .6, 9, .3); }],
+  hit30: [.36, .05, 5, () => { const f = 1900 + Math.random() * 500, b = N_(B_(.14), 0, .025, { f: [6000, 3000], g: .8, k: 3 }); O_(b, 0, .06, { f: [520, 240], c: 1.6, g: .6, k: 4 }); M_(b, 0, [[f, .012, .7], [f * 1.9, .006, .5]]); return N_(b, .01, .1, { f: [1500, 4600], q: 3, g: .5, a: .02, k: 2.5 }); }],
+  hit31: [.9, .34, 3, () => { const b = B_(.7); N_(b, 0, .04, { f: [7000, 2600], g: 1.5, k: 2 }); O_(b, 0, .22, { f: [300, 80], c: 2, g: .9, k: 4 }); N_(b, .01, .5, { f: [900, 5200, 1400], q: 2.2, g: 1.2, a: .03, k: 2.4 }); M_(b, .02, [[2350, .05, .5], [3520, .035, .35]]); return CL(b, 1.5); }],
   // 切肉：先一下脆的破口，再一段濕黏的撕開，重擊多一層骨感
   slice0: [.34, .03, 4, () => { const b = B_(.15); N_(b, 0, .03, { f: [5200, 2600], g: 1, k: 2 }); return N_(b, .006, .11, { f: [1900, 620], q: 1.8, g: .9, k: 3, am: s => Math.random() < .5 + .5 * Math.sin(s * 520) ? 1 : .15 }); }],
   slice1: [.5, .06, 3, () => { const b = B_(.26); N_(b, 0, .05, { f: [5200, 1900], g: 1.1, k: 2 }); N_(b, .01, .2, { f: [1500, 380], q: 1.8, g: 1.2, k: 3, am: s => Math.random() < .5 + .5 * Math.sin(s * 400) ? 1 : .1 }); O_(b, .004, .09, { f: [240, 90], g: .7 }); return CL(b, 1.5); }],
@@ -87,7 +87,13 @@ const SND = {
   wind: [.36, .2, 2, () => N_(B_(.7), 0, .65, { f: [320, 1900, 500], q: 2.6, a: .1, k: 1.3 })],
   jump: [0.3, .05, 2, () => O_(N_(B_(.18), 0, .15, { f: [500, 2100], a: .02, k: 3 }), 0, .1, { f: [120, 210], g: .4 })],
   land: [.42, .06, 2, () => (N_(O_(B_(.24), 0, .1, { f: [130, 60], g: 1 }), 0, .16, { f: [2600, 700], g: .6, k: 5 }))],
-  step: [0.26, .03, 5, () => { const b = O_(B_(.14), 0, .05, { f: [150 + Math.random() * 50, 70], g: .7 }); N_(b, .004, .09, { f: [1500 + Math.random() * 900, 3200], g: .55, k: 4 }); return b; }],
+  // 腳步跟著地板走：濕柏油、學校磁磚、辦公室地毯、老家磨石子、診所木地板
+  stepw: [.27, .05, 7, () => { const b = O_(B_(.22), 0, .05, { f: [140 + Math.random() * 50, 70], g: .6 }), f = 1000 + Math.random() * 1300; N_(b, .004, .08 + Math.random() * .05, { f: [f, f * 2.2], g: .6, k: 3.4 }); return Math.random() < .5 ? DR(b, .03, .12, 2, .3) : b; }],
+  stept: [.24, .09, 5, () => { const f = 760 + Math.random() * 180, b = M_(B_(.14), 0, [[f, .012, .8], [f * 2.4, .006, .5]]); O_(b, 0, .04, { f: [190, 95], g: .6 }); return N_(b, .004, .04, { f: [3200, 1700], g: .35, k: 4 }); }],
+  stepc: [.24, 0, 5, () => { const b = O_(B_(.13), 0, .07, { f: [115 + Math.random() * 25, 58], g: 1 }); return N_(b, 0, .07, { f: [700, 260], ty: 'lp', g: .6, a: .008, k: 3.4 }); }],
+  steps: [.24, .07, 5, () => { const b = N_(B_(.15), 0, .025, { f: [2400, 1100], g: 1, k: 3 }); M_(b, .002, [[470 + Math.random() * 90, .016, .8]]); return N_(b, .035, .05, { f: [1700, 2600], q: 2, g: .22, a: .01, k: 2 }); }],
+  stepf: [.28, .05, 5, () => { const f = 176 + Math.random() * 34, b = M_(B_(.2), 0, [[f, .04, 1], [f * 2.3, .024, .6], [f * 4.1, .01, .3]]); return N_(b, 0, .02, { f: [1500, 700], g: .5, k: 3 }); }],
+  thud: [.5, .08, 3, () => { const b = O_(B_(.34), 0, .2, { f: [120, 44], c: 1.8, g: 1.2, k: 4 }); N_(b, 0, .12, { f: [1400, 300], ty: 'lp', g: .9, k: 4 }); return N_(b, .05, .16, { f: [900, 500], q: 1.4, g: .25, a: .02, k: 2.5 }); }],
   heavyStep: [0.34, .06, 2, () => N_(O_(B_(.2), 0, .15, { f: [95, 42], g: 1 }), 0, .1, { f: [1500, 500], g: .4 })],
   dash: [0.36, .08, 2, () => N_(B_(.24), 0, .22, { f: [420, 3300, 1300], q: 1.4, a: .02, k: 2.4 })],
   roll: [0.36, .05, 2, () => N_(N_(B_(.4), 0, .2, { f: [500, 1600], a: .03, k: 2 }), .14, .24, { f: [1500, 500], a: .03, k: 3, g: .8 })],
@@ -119,9 +125,10 @@ const SND = {
   win: [.7, .7, 1, () => { const b = B_(3); [0, .28, .42, .56, .98].forEach((t, i) => taiko(b, t, i === 4 ? 56 : 78, i === 4 ? 1.3 : .8, .5)); [784, 988, 1175].forEach((f, i) => M_(b, .98 + i * .06, bell(f, .4), .4)); flute(b, 1.05, 1.5, 1175, 1568, .3); return b; }],
   lose: [.7, .8, 1, () => { const b = B_(3); taiko(b, 0, 46, 1.2, 1.2); M_(b, 0, plate(98, .7), .5); flute(b, .3, 1.9, 988, 659, .32); return b; }],
 };
+const floorK = () => ST.on && ST.wet ? 'w' : 'wtcsfc'[stage] || 'w';
 /* 舊事件名對應到聲音 */
-const MAPS = { slice: l => 'slice' + l, swing: h => 'swing' + (h ? 1 : 0), hit: a => 'hit' + (a && a.m !== undefined ? a.m : p.m) + ((a && a.h !== undefined ? a.h : a) ? 1 : 0), mask: m => 'mask' + m, aura: m => 'aura' + m, charge: l => 'charge' + Math.max(1, l || 1) };
-const RATE = { swing0: .1, swing1: .07, step: .1, rank: 0, perfect: 0, wave: 0, win: 0, lose: 0, learn: 0, item: 0 };
+const MAPS = { step: () => 'step' + floorK(), flop: () => floorK() === 'w' ? 'splash' : 'thud', slice: l => 'slice' + l, swing: h => 'swing' + (h ? 1 : 0), hit: a => 'hit' + (a && a.m !== undefined ? a.m : p.m) + ((a && a.h !== undefined ? a.h : a) ? 1 : 0), mask: m => 'mask' + m, aura: m => 'aura' + m, charge: l => 'charge' + Math.max(1, l || 1) };
+const RATE = { swing0: .1, swing1: .07, stepw: .12, stept: .1, stepc: .08, steps: .1, stepf: .08, rank: 0, perfect: 0, wave: 0, win: 0, lose: 0, learn: 0, item: 0 };
 
 /* ───────── 播放引擎（即時與離線共用） ───────── */
 const cache = {}; const sample = (n, v) => { const k = n + v; if (!cache[k]) cache[k] = Syn.norm(SND[n][3](), 1); return cache[k]; };
@@ -175,5 +182,6 @@ function sfx(n, a, x) { // n 事件名、a 參數、x 世界座標（決定左�
   const gap = /^(hit|slice|step|splash|shot|glass)/.test(id) ? .028 : .05; if (now - (lastAt[id] ?? -9) < gap) return; lastAt[id] = now;
   const o = { pan: x === undefined ? 0 : clamp((x - cam - W / 2) / (W / 2), -1, 1) * .65, r: n === 'rank' ? 1 + (a || 0) * .11 : 1 + (Math.random() * 2 - 1) * (RATE[id] ?? .045), v: slowT > 0 && !/perfect|mask|aura/.test(id) ? .9 : 1 }; if (n === 'hit' && combo && combo.n > 1) { if (id.endsWith('1')) o.r *= .94; else o.r *= 1 + Math.min(.2, combo.n * .006); } // 輕擊越連越高，重擊永遠沉
   if (sndLog) sndLog.push([id, sndClock, o]); else MX.play(id, o);
+  if (n === 'land' || n === 'heavyStep') { const k = 'step' + floorK(), q = { pan: o.pan, r: .68, v: n === 'land' ? 1.3 : .8 }; if (sndLog) sndLog.push([k, sndClock, q]); else MX.play(k, q); } // 落地和重步疊一層地板的聲音
 }
 function ambient() { if (--farT <= 0) { farT = 2700 + Math.random() * 3600; if (scene !== 'title' && !stDry()) { const o = { v: .13 + Math.random() * .08, r: .5 + Math.random() * .15, pan: Math.random() * 1.2 - .6 }; if (sndLog) sndLog.push(['thunder', sndClock, o]); else if (MX && opt.snd) MX.play('thunder', o); } } } // 遠雷

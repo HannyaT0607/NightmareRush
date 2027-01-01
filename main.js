@@ -77,7 +77,7 @@ Object.assign(SH, INK_SH);
 /* ───────── 畫面 ───────── */
 const drops = Array.from({ length: 210 }, () => ({ x: Math.random(), y: rnd(-40, 270), l: Math.random() })); const spl = [];
 function rain(front) {
-  const sp = scene === 'title' || !slowT ? 1 : slowF;
+  const sp = scene === 'title' || !slowT ? 1 : slowK();
   for (const d of drops) { if ((d.l > .5) !== front) continue; const v = front ? 9 : 5.5; d.y += v * sp; let X = ((d.x * 900 - d.y * .22 - cam * (front ? 1.25 : .7)) % (W + 40) + W + 40) % (W + 40) - 20; pr(X, d.y, 1, front ? 11 : 6, front ? '#dfe9f27a' : '#c8d6e052'); pr(X - 1, d.y + (front ? 6 : 3), 1, front ? 7 : 4, front ? '#ffffff55' : '#e4ecee38'); if (d.y > (front ? 285 : 250)) { d.y = rnd(-60, -5); d.x = Math.random(); } }
 }
 function rig(e, pl) {
@@ -111,11 +111,11 @@ function render() {
     if (q.g) { cx.globalAlpha = .4 * (1 - q.g.t / q.g.life); blit(q.g.c, SX(q.g.x), q.g.z - q.g.y * YS, q.g.dir); cx.globalAlpha = 1; }
     else if (q.s) { if (q.s.k === 'bottle') SH.bottle(q.s); } else if (q.pr) drawProp(q.pr); else if (q.it) drawItem(q.it); else if (q.bt) drawBot(q.bt); else if (q.n) drawNpc(q.n);
     else if (q.pl) { if (p.inv > 0 && p.st === 'free' && T % 4 < 2) cx.globalAlpha = .55; drawAura(false); if (p.rb && !p.bare) { drawSash(p.rb[1], 1.8); drawSash(p.rb[0], 2.4); } inkLayer(p.hT && p.hT.some(h => h.length > 1) ? [p] : [], handFlow); const j = p.stop > 0 && /hurt|down/.test(p.st) ? (T % 2 ? 2 : -2) : 0; blit(p.cv, SX(p.x) + j, SY(p), p.vd); cx.globalAlpha = 1; drawAura(true); }
-    else { const e = q.e, j = e.stop > 0 ? Math.round((T % 4 < 2 ? 1 : -1) * (e.sv || 2) * Math.min(1, e.stop / 7)) : 0; if (SX(e.x) < -80 || SX(e.x) > W + 80) continue; rfAura(e); drawWard(e, SX(e.x) + j, 0); if (e.stop > 1 && e.cut) splitBlit(e, SX(e.x) + j, SY(e)); else blit(e.cv, SX(e.x) + j, SY(e), e.dir, 0, e.sqz > 0 ? e.sqz / 8 * .2 : 0); foeGear(e, SX(e.x) + j); drawWeak(e, SX(e.x) + j); drawWard(e, SX(e.x) + j, 1); drawDizzy(e, SX(e.x) + j); if (e.hp < e.max && e.hp > 0 && !e.boss && !e.elite && !ST.talk) { const w = 30 * e.sc; pr(SX(e.x) - w / 2 - 1, e.z + 7, w + 2, 4, '#05060c'); pr(SX(e.x) - w / 2, e.z + 8, w * e.hp / e.max, 2, '#e6e2ff'); } if (e.st === 'atk' && e.t < e.wind) { pr(SX(e.x) - 1, SY(e) - 80 * e.sc, 3, 8, '#ff3850'); pr(SX(e.x) - 1, SY(e) - 80 * e.sc + 10, 3, 3, '#ff3850'); } if (e.st === 'bub') { const Y = SY(e) - 30; pxRing(SX(e.x), Y, 36 + Math.sin(T * .1) * 1.5, 1, EMO[2].c, 1); pxRing(SX(e.x), Y, 34, 1, EMO[2].d, 1); pr(SX(e.x) - 22, Y - 22, 8, 3, '#fff'); pr(SX(e.x) - 26, Y - 17, 3, 6, '#fff'); } }
+    else { const e = q.e, j = e.stop > 0 ? Math.round((T % 4 < 2 ? 1 : -1) * (e.sv || 2) * Math.min(1, e.stop / 7)) : 0; if (SX(e.x) < -80 || SX(e.x) > W + 80) continue; rfAura(e); drawWard(e, SX(e.x) + j, 0); if (e.stop > 1 && e.cut) splitBlit(e, SX(e.x) + j, SY(e)); else blit(e.cv, SX(e.x) + j, SY(e), e.dir, 0, e.sqz > 0 ? e.sqz / 8 * .2 : 0); foeGear(e, SX(e.x) + j); drawTell(e, SX(e.x) + j); drawWeak(e, SX(e.x) + j); drawWard(e, SX(e.x) + j, 1); drawDizzy(e, SX(e.x) + j); if (e.hp < e.max && e.hp > 0 && !e.boss && !e.elite && !ST.talk) { const w = 30 * e.sc; pr(SX(e.x) - w / 2 - 1, e.z + 7, w + 2, 4, '#05060c'); pr(SX(e.x) - w / 2, e.z + 8, w * e.hp / e.max, 2, '#e6e2ff'); } if (e.st === 'atk' && e.t < e.wind) { pr(SX(e.x) - 1, SY(e) - 80 * e.sc, 3, 8, '#ff3850'); pr(SX(e.x) - 1, SY(e) - 80 * e.sc + 10, 3, 3, '#ff3850'); } if (e.st === 'bub') { const Y = SY(e) - 30; pxRing(SX(e.x), Y, 36 + Math.sin(T * .1) * 1.5, 1, EMO[2].c, 1); pxRing(SX(e.x), Y, 34, 1, EMO[2].d, 1); pr(SX(e.x) - 22, Y - 22, 8, 3, '#fff'); pr(SX(e.x) - 26, Y - 17, 3, 6, '#fff'); } }
   }
   inkLayer(shots.filter(s => s.k !== 'bottle' && !(s.k === 'wave') && SX(s.x) > -120 && SX(s.x) < W + 120), s => SH[s.k](s));
   const air = fx.filter(f => !ground(f)); for (const f of air) if (!inked(f) && !/num|word|wave|glint/.test(f.k)) FX[f.k](f); inkLayer(air.filter(inked), f => FX[f.k](f)); inkLayer(air.filter(f => f.k === 'glint'), f => FX.glint(f)); for (const f of air) if (/num|word/.test(f.k)) FX[f.k](f);
-  drawFalling(); if (RF.m < 1) drawFront(); rfFront(); drawCue(); eyeTrail(); if (p.chg) chargeBar(); if (scene !== 'title') propLabel(); if (opt.box) boxes(); if (!INDOOR || ST.wet) rain(true); cx.setTransform(1, 0, 0, 1, 0, 0); bloom();
+  drawFalling(); if (RF.m < 1) drawFront(); rfFront(); eyeTrail(); if (p.chg) chargeBar(); if (scene !== 'title') propLabel(); if (opt.box) boxes(); if (!INDOOR || ST.wet) rain(true); cx.setTransform(1, 0, 0, 1, 0, 0); bloom();
   if (flashA > .02) { cx.globalAlpha = Math.min(.6, flashA); cx.fillStyle = flashC; cx.fillRect(0, 0, W, VH); cx.globalAlpha = 1; }
   for (const f of fx) if (f.k === 'wave') { const c = pixText(f.s, isEN ? 26 : f.s.length > 5 ? 32 : 40, '#ffffff', '#1a1d3a'), a = f.t < 8 ? (8 - f.t) * 12 : f.t > 66 ? (66 - f.t) * 14 : 0; cx.drawImage(c, Math.round(W / 2 - c.width / 2 + a), 90); }
   if (scene !== 'title') { offscreen(); if (hurtT > 0 || p.hp < 26) { const a = Math.max(hurtT / 24 * .5, p.hp < 26 ? .18 + Math.sin(T * .12) * .08 : 0); for (let i = 0; i < 14; i++) { cx.globalAlpha = a * (1 - i / 14); cx.fillStyle = '#c0242c'; cx.fillRect(i, 0, 1, VH); cx.fillRect(W - 1 - i, 0, 1, VH); } cx.globalAlpha = 1; } }
@@ -188,7 +188,7 @@ function hud() {
   const E = EMO[p.m]; if (shown !== p.m) { shown = p.m; nSw++; document.body.style.setProperty('--e', E.c); document.body.style.setProperty('--ed', E.d); maskCv(p.m, $('face')); brush($('emo'), E.n, 20, 1.34); skin(p.m); set($('role'), LIST[p.m].s); }
   sty($('hp'), '--v', (p.hp / 100).toFixed(3)); sty($('mp'), '--v', (p.mp / 100).toFixed(2)); tog($('mp'), 'no', p.noMp > 0);
   const dv = derive() && canSwitch();
-  tog(document.querySelector('#btns .x'), 'gold', scene !== 'title' && !!p && armNear()); tog($('bM'), 'hot', dv || scene === 'battle' && !!p && cueOn()); set($('mL'), nSw < 3 ? '按住換面' : '');
+  tog(document.querySelector('#btns .x'), 'gold', scene !== 'title' && !!p && armNear()); tog($('bM'), 'hot', dv); set($('mL'), nSw < 3 ? '按住換面' : '');
   set($('jL'), p.chg ? '蓄力 ' + chgLv() : p.pd > 0 || p.y <= 0 && p.fin && !p.chd && (p.hit || T - (p.lastHT ?? -99) < 44) ? '追擊' : '');
   const live = combo.n > 0, C = live ? combo : lcT > 0 ? lastCombo : null; if (!live && lcT > 0) lcT--; tog($('combo'), 'show', !!C && C.n > 0); if (C) { set($('cn'), '' + C.n); set($('cd'), C.dmg + ' 傷害'); sty($('cn'), '--s', combo.pop > 0 ? (1 + combo.pop * (combo.hv ? .026 : .014)).toFixed(3) : '1'); sty($('combo'), '--r', combo.pop > 5 && combo.hv ? '-5deg' : '0deg'); tog($('combo'), 'end', !live); const ms = EMO.map((_, i) => C.masks.has(i) ? 1 : 0).join(''); if ($('cm')._s !== ms) { $('cm')._s = ms; $('cm').innerHTML = EMO.map((e, i) => `<u style="background:${C.masks.has(i) ? e.c : '#ffffff22'}"></u>`).join(''); } }
   const cx_ = $('cx'), cq = C && C.cx && T - C.cxT < 150 ? C.cx : ''; if (cx_._v !== cq) { cx_._v = cq; cx_.textContent = cq; if (cq) { cx_.style.setProperty('--a', EMO[C.cxM[0]].c); cx_.style.setProperty('--b', EMO[C.cxM[C.cxM.length - 1]].c); cx_.classList.remove('in'); void cx_.offsetWidth; cx_.classList.add('in'); } }
@@ -272,7 +272,7 @@ let last = 0, acc = 0;
 function step(n = 1) { for (let i = 0; i < n; i++) { tick(); if (slowT > 0) slowT--; } }
 function frame(now) {
   requestAnimationFrame(frame); let dt = Math.min(50, now - last); last = now;
-  if (!paused && !(INF && INF.pick)) { acc += dt * (slowT > 0 ? slowF : 1) * (opt.slow ? .5 : 1); while (acc >= 16.6) { acc -= 16.6; if (scene === 'title' && T % 110 === 109) { p.mv = null; changeMask((p.m + 1) % 4, false); } step(); if (demo && SNAP && demo.done) { endPv(); acc = 0; } } }
+  if (!paused && !(INF && INF.pick)) { acc += dt * (slowT > 0 ? slowK() : 1) * (opt.slow ? .5 : 1); while (acc >= 16.6) { acc -= 16.6; if (scene === 'title' && T % 110 === 109) { p.mv = null; changeMask((p.m + 1) % 4, false); } step(); if (demo && SNAP && demo.done) { endPv(); acc = 0; } } }
   AL = paused ? 0 : clamp(acc / 16.6, 0, 1); smooth(render); hud(); if (scene !== 'title') { hud2(); quip(); } stUI(); drawHUD(); musTick();
 }
 /* 慢動作時位置也補間，不會一格一格跳 */

@@ -3,7 +3,7 @@
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;font-synthesis:none;font-weight:400;font-style:normal;-webkit-font-smoothing:none}
 [hidden]{display:none!important}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
-body{background:var(--ink);color:var(--bone);color-scheme:dark;font:var(--fm)/1.5 var(--ui);display:flex;flex-direction:column;height:100dvh;user-select:none;-webkit-user-select:none}
+body{background:var(--ink);color:var(--bone);color-scheme:dark;font:var(--fm)/1.5 var(--tx,var(--ui));display:flex;flex-direction:column;height:100dvh;user-select:none;-webkit-user-select:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
 button:focus-visible,input:focus-visible{outline:2px solid var(--bone);outline-offset:4px}
 canvas,.pix{image-rendering:pixelated}
@@ -55,7 +55,7 @@ canvas,.pix{image-rendering:pixelated}
 
 
 #btns .dn{filter:brightness(1.35)}
-kbd{--bd:var(--line);font:var(--fs)/1.2 var(--ui);background:var(--ink);padding:0 5px;margin:0 7px 0 15px;color:var(--bone)}#keys{font-size:var(--fs)}
+kbd{--bd:var(--line);font:var(--fs)/1.2 var(--tx,var(--ui));background:var(--ink);padding:0 5px;margin:0 7px 0 15px;color:var(--bone)}#keys{font-size:var(--fs)}
 #stick,#btns{display:none}.touch #keys{display:none}
 .touch #stick{display:grid;place-items:center;pointer-events:auto;touch-action:none}.base{width:128px;height:128px;background:var(--dbase) 0 0/100% 100%;display:grid;place-items:center;image-rendering:pixelated}#nub{width:60px;height:60px;background:var(--dnub) 0 0/100% 100%;image-rendering:pixelated}
 .touch #btns{display:block;position:relative;width:228px;height:176px;pointer-events:auto}
@@ -207,3 +207,5 @@ body:not(.touch) #keys{align-self:flex-end;max-width:60vw;text-align:right;line-
 @media(max-height:560px) and (orientation:landscape){#pBox{grid-template-columns:1fr 1fr;width:min(520px,100%);gap:10px}#pause h1,#pWhere,#pGo,#pTitle{grid-column:1/-1}#pWhere{margin:0}#pause .big{min-height:44px}}
 #panel.set #pMv,#panel:not(.set) #pSt,body.pv #foeT{display:none}
 body:not(.dbg) :is(#pBoss1,#pBoss2){display:none!important}
+#cn,#cl span,#endS b,#endP b,#panel h2,#chap h2,#cred h2,#trs strong,#cxs strong,#tInfo h3,#cList strong,#cx,#cq,#boon h2,#bnL strong{font-family:var(--ui)}
+#dt,#dg{font-size:var(--fd);font-family:var(--td)}

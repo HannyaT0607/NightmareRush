@@ -29,14 +29,14 @@ let SNAP = null;
 function startPv(q, back) {
   if (document.activeElement) document.activeElement.blur(); const cls = ['play', 'train', 'talk', 'blk', 'm1', 'bare', 'learn'], ids = ['title', 'end', 'dlg', 'boon', 'pause', 'chap', 'panel', 'tree'], B = document.body.classList; if (demo) return;
   SNAP = { back, v: [scene, stage, wave, waveT, cam, camV, shake, slowT, slowF, flashA, flashC, T, p, foes, shots, fx, ghosts, combo, camL, impF, impT, shkT, flT, shkP, camX, camVX, zoom, tgt, tgtT, hurtT, props, items, zones, bots, stat, queue, marks, npcs, INF, coldL, dirT, MT, mRel, mUsed, lastCombo, lcT, hpHit, hpPrev],
-    st: { ...ST }, rf: { ...RF }, cue: { ...CUE }, q: { ...Q }, buf: { ...buf }, fight: opt.fight, cls: cls.map(c => B.contains(c)), hid: ids.map(i => $(i).hidden), top: $(back) ? $(back).scrollTop : 0 };
+    st: { ...ST }, rf: { ...RF }, q: { ...Q }, buf: { ...buf }, fight: opt.fight, cls: cls.map(c => B.contains(c)), hid: ids.map(i => $(i).hidden), top: $(back) ? $(back).scrollTop : 0 };
   ST.on = false; ST.talk = ST.card = ST.ls = null; ST.dark = 0; ST.fx = undefined; ST.goal = ST.tip = null; npcs = []; INF = null; lcT = 0; slowT = 0; impT = shkT = flT = -999; ids.forEach(i => $(i).hidden = true); cls.forEach(c => B.remove(c)); B.add('play', 'train', 'pv');
   paused = false; playDemo(q); own2ui(); if (q.pre) q.pre();
 }
 function endPv() {
   const s = SNAP; if (!s) return; SNAP = null; demo = null; preview = null; releaseAll(); const B = document.body.classList; if (stage !== s.v[1]) useStage(s.v[1]);
   [scene, stage, wave, waveT, cam, camV, shake, slowT, slowF, flashA, flashC, T, p, foes, shots, fx, ghosts, combo, camL, impF, impT, shkT, flT, shkP, camX, camVX, zoom, tgt, tgtT, hurtT, props, items, zones, bots, stat, queue, marks, npcs, INF, coldL, dirT, MT, mRel, mUsed, lastCombo, lcT, hpHit, hpPrev] = s.v;
-  Object.assign(ST, s.st); Object.assign(RF, s.rf); Object.assign(CUE, s.cue); Object.assign(Q, s.q); Object.assign(buf, s.buf); opt.fight = s.fight; $('o-fight').checked = s.fight; $('foeT').textContent = s.fight ? '敵人：反擊' : '敵人：木樁'; onDemo();
+  Object.assign(ST, s.st); Object.assign(RF, s.rf); Object.assign(Q, s.q); Object.assign(buf, s.buf); opt.fight = s.fight; $('o-fight').checked = s.fight; $('foeT').textContent = s.fight ? '敵人：反擊' : '敵人：木樁'; onDemo();
   ['play', 'train', 'talk', 'blk', 'm1', 'bare', 'learn'].forEach((c, i) => B.toggle(c, s.cls[i])); B.remove('pv'); ['title', 'end', 'dlg', 'boon', 'pause', 'chap', 'panel', 'tree'].forEach((i, n) => $(i).hidden = s.hid[n]); setAmb();
   paused = scene !== 'title'; if (s.back === 'tree') openTree(); if ($(s.back)) $(s.back).scrollTop = s.top;
 }
